@@ -3,8 +3,9 @@
 // Schnellübersicht der Finanzen-Startseite als Kreisdiagramm: in der Mitte die Einnahmen
 // des Monats, im Ring die drei Ausgabebereiche im Verhältnis zueinander. Tippen auf ein
 // Segment oder eine Legendenzeile zeigt den Bereich in der Mitte (Betrag und Anteil an den
-// Ausgaben), noch einmal tippen bringt die Einnahmen zurück. Darunter: Ausgaben gesamt und
-// ihr Anteil an den Einnahmen. Zahlen kommen fertig von der Übersicht (OverviewSection).
+// Ausgaben), noch einmal tippen bringt die Einnahmen zurück. Zahlen kommen fertig von der
+// Übersicht (OverviewSection). Bewusst ohne Summe und Anteil an den Einnahmen: Ausgaben fallen oft
+// früher an als die Einnahmen, der Vergleich wäre im Monatsverlauf irreführend.
 import { useState } from 'react';
 import { formatEur } from '../lib/finance';
 
@@ -33,7 +34,6 @@ export default function SpendDonut({ cats, income, monthLabel }) {
 
   const active = cats.find((c) => c.key === sel) || null;
   const toggle = (key) => setSel((cur) => (cur === key ? null : key));
-  const ratio = income > 0 ? Math.round((total / income) * 100) : null;
 
   return (
     <div className="fin-donut">
@@ -85,21 +85,6 @@ export default function SpendDonut({ cats, income, monthLabel }) {
               </span>
             </button>
           ))}
-        </div>
-      </div>
-
-      <div className="fin-donut-foot">
-        <div className="fin-donut-foot-h">
-          <span>Ausgaben <b>{formatEur(total)}</b></span>
-          {ratio !== null && (
-            <span className={ratio > 100 ? 'fin-donut-over' : ''}>{ratio} % der Einnahmen</span>
-          )}
-        </div>
-        <div className="fin-donut-meter" aria-hidden="true">
-          <i
-            className={ratio !== null && ratio > 100 ? 'fin-donut-meter-over' : ''}
-            style={{ width: `${Math.min(100, ratio ?? 0)}%` }} /* pruefer:ok berechnete Breite des Fortschrittsbalkens */
-          />
         </div>
       </div>
     </div>
