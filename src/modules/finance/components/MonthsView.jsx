@@ -125,15 +125,28 @@ function fmtDue(str) {
 }
 
 // Flache Offen-Liste — keine Dropdowns, direkte Auflistung aller offenen
-// Ausgaben-Einträge mit Gesamtbetrag oben und Abhak-Funktion.
-function OffenList({ entries, onOpenModal, onTogglePaid, onEdit, onDelete }) {
+// Ausgaben-Einträge des Monats mit Gesamtbetrag oben und Abhak-Funktion. Darunter, leicht
+// abgesetzt, je früherem Monat ein Block "Offen aus <Monat>" (earlier): offene Posten
+// verschwinden nicht mit dem Monatswechsel.
+function OffenList({ entries, earlier = [], monthLabel, onOpenModal, onTogglePaid, onEdit, onDelete }) {
   // Offen ist nur, was noch nicht bezahlt ist: bei geteilter Zahlung der Rest
   // ohne die Bar-/Gutschein-/Sparschwein-Anteile.
   const offene = entries.filter(isOpenExpense);
   const gesamtOffen = offene.reduce((s, e) => s + openAmount(e), 0);
   const sorted = sortByCreated(offene, 'asc');
+  const row = (e) => (
+    <EntryRow
+      key={e.id}
+      e={e}
+      onOpenModal={onOpenModal}
+      onTogglePaid={onTogglePaid}
+      onEdit={onEdit}
+      onDelete={onDelete}
+      showOpen
+    />
+  );
 
-  if (offene.length === 0) {
+  if (offene.length === 0 && earlier.length === 0) {
     return (
       <div className="fin-offen-empty">
         <span className="t-body fin-u-pos">✓ Alles bezahlt</span>
@@ -142,29 +155,41 @@ function OffenList({ entries, onOpenModal, onTogglePaid, onEdit, onDelete }) {
   }
 
   return (
-    <div className="fin-offen-list">
-      {/* Gesamtbetrag */}
-      <div className="fin-offen-header">
-        <span className="t-meta fin-u-mut">
-          {offenePostenText(offene.length)}
-        </span>
-        <span className="t-body fin-u-crit">
-          {formatEur(gesamtOffen)}
-        </span>
-      </div>
-      {/* Einträge direkt, keine Dropdowns */}
-      {sorted.map((e) => (
-        <EntryRow
-          key={e.id}
-          e={e}
-          onOpenModal={onOpenModal}
-          onTogglePaid={onTogglePaid}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          showOpen
-        />
-      ))}
-    </div>
+    <>
+      {offene.length > 0 ? (
+        <div className="fin-offen-list">
+          {/* Gesamtbetrag */}
+          <div className="fin-offen-header">
+            <span className="t-meta fin-u-mut">
+              {offenePostenText(offene.length)}
+            </span>
+            <span className="t-body fin-u-crit">
+              {formatEur(gesamtOffen)}
+            </span>
+          </div>
+          {/* Einträge direkt, keine Dropdowns */}
+          {sorted.map(row)}
+        </div>
+      ) : (
+        <div className="fin-offen-empty fin-offen-empty--cur">
+          <span className="t-body fin-u-pos">✓ In {monthLabel} ist nichts offen</span>
+        </div>
+      )}
+      {earlier.map((g) => {
+        const sum = g.items.reduce((s, e) => s + openAmount(e), 0);
+        return (
+          <section key={g.key} className="fin-offen-prev">
+            <div className="fin-offen-prev-h">
+              <b>Offen aus {g.label}</b>
+              <span>{g.items.length === 1 ? '1 Posten' : `${g.items.length} Posten`} · <b className="fin-u-crit">{formatEur(sum)}</b></span>
+            </div>
+            <div className="fin-offen-list">
+              {sortByCreated(g.items, 'asc').map(row)}
+            </div>
+          </section>
+        );
+      })}
+    </>
   );
 }
 
@@ -233,7 +258,7 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
   const [year,  setYear]  = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [entries, setEntries] = useState([]);
-  const [allEntries, setAllEntries] = useState([]); // alle Monate, für "Verfügbar jetzt"
+  const [allEntries, setAllEntries] = useState([]); // alle Monate: "Verfügbar jetzt" und "Offen aus <Vormonat>"
   const [startIdx, setStartIdx] = useState(-Infinity);
   const [loading, setLoading] = useState(true);
   // Tipp auf einen Posten öffnet die Ansicht (EntryDetailSheet); "Bearbeiten"
@@ -256,8 +281,8 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
       const [es0, ts, all, st] = await Promise.all([
         db.getEntriesByMonth(s, year, month),
         db.getFixTemplates(s),
-        showStand ? db.getAllEntries(s) : Promise.resolve([]),
-        showStand ? db.getFinStartIdx(s, localTodayStr()) : Promise.resolve(-Infinity),
+        db.getAllEntries(s),
+        db.getFinStartIdx(s, localTodayStr()),
       ]);
       setAllEntries(all);
       setStartIdx(st);
@@ -268,7 +293,7 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
       console.error(e);
     }
     setLoading(false);
-  }, [year, month, showToast, showStand]);
+  }, [year, month, showToast]);
 
   useEffect(() => { load(); }, [load, version]);
 
@@ -303,7 +328,7 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
   }
 
   async function handleSave(entry) {
-    const old = entries.find((e) => e.id === entry.id);
+    const old = entries.find((e) => e.id === entry.id) || allEntries.find((e) => e.id === entry.id);
     const lock = old?.from_template && !old.template_locked && changedByHand(old, entry);
     const rateChanged = Boolean(entry.savings_plan_id && old && Math.abs(Number(old.amount) - Number(entry.amount)) > 0.004);
     if (rateChanged) {
@@ -313,7 +338,8 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
         throw Object.assign(new Error('Rate über dem Sparziel'), { userMessage: `Höchstens ${formatEur(max)} bis zum Ziel` });
       }
     }
-    const saved = await db.saveEntry(session, { ...entry, year, month, ...(lock ? { template_locked: true } : {}) });
+    // Monat des Postens bleibt, auch wenn er aus einem früheren Monat unter "Offen" bearbeitet wird
+    const saved = await db.saveEntry(session, { ...entry, year: entry.year ?? year, month: entry.month ?? month, ...(lock ? { template_locked: true } : {}) });
     // Sparplan-Rate mit neuem Betrag: Schlussraten anpassen, damit das Ziel wieder stimmt
     // (gleiche Wirkung wie "Rate ändern" im Plan)
     let rebalanceFailed = false;
@@ -321,7 +347,7 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
       try { await db.rebalanceSavingsPlan(session, entry.savings_plan_id, entry.id); } catch (e) { rebalanceFailed = true; console.error('[Sparplan] Anpassen fehlgeschlagen', e); }
     }
     // Sofort sichtbar machen (Ansicht bleibt offen); der Reload holt den Rest nach
-    setEntries((prev) => prev.map((e) => (e.id === saved.id ? saved : e)));
+    patchEntry(saved.id, saved);
     showToast(rebalanceFailed ? 'Rate gespeichert, Sparplan nicht angepasst' : 'Eintrag aktualisiert');
     load();
     notifySaved();
@@ -338,6 +364,13 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
 
   function openEntry({ entry }) { setDetailEdit(false); setDetailId(entry.id); }
   function editEntry(entry) { setDetailEdit(true); setDetailId(entry.id); }
+
+  // Posten lokal ersetzen: in der Liste des Monats und in allen Monaten (Offen aus Vormonaten)
+  function patchEntry(id, updated) {
+    const fn = (prev) => prev.map((e) => (e.id === id ? updated : e));
+    setEntries(fn);
+    setAllEntries(fn);
+  }
 
   function handleTogglePaid(entry) {
     // Optimistischer Update: entries sofort lokal umschalten.
@@ -356,11 +389,11 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
       showToast('Bar-, Gutschein- und Sparschwein-Zahlungen gelten sofort als bezahlt');
       return;
     }
-    setEntries((prev) => prev.map((e) => (e.id === entry.id ? updated : e)));
+    patchEntry(entry.id, updated);
     showToast(target ? '✓ Als bezahlt markiert' : 'Als offen markiert');
     // DB-Schreiben im Hintergrund — bei Fehler State zurückrollen
     db.togglePaid(entry.id, next.paid, next.payments).catch(() => {
-      setEntries((prev) => prev.map((e) => (e.id === entry.id ? entry : e)));
+      patchEntry(entry.id, entry);
       showToast('Fehler beim Speichern');
     });
   }
@@ -373,14 +406,28 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
     const payments = parts.map((p, i) => ({ method: p.method, amount: p.amount, paid: i === idx ? !p.paid : p.paid }));
     const paid = payments.every((p) => p.paid);
     const updated = { ...entry, paid, payments };
-    setEntries((prev) => prev.map((e) => (e.id === entry.id ? updated : e)));
+    patchEntry(entry.id, updated);
     db.togglePaid(entry.id, paid, payments).catch(() => {
-      setEntries((prev) => prev.map((e) => (e.id === entry.id ? entry : e)));
+      patchEntry(entry.id, entry);
       showToast('Fehler beim Speichern');
     });
   }
 
-  const detailEntry = detailId ? entries.find((e) => e.id === detailId) : null;
+  // Offene Posten aus früheren Monaten (ab dem Startmonat), je Monat eine Gruppe, neuester zuerst
+  const earlierOpen = useMemo(() => {
+    const vIdx = year * 12 + month - 1;
+    const idx = (e) => e.year * 12 + e.month - 1;
+    const byMonth = new Map();
+    for (const e of allEntries) {
+      if (e.deleted_at || !isOpenExpense(e) || idx(e) >= vIdx || idx(e) < startIdx) continue;
+      if (!byMonth.has(idx(e))) byMonth.set(idx(e), []);
+      byMonth.get(idx(e)).push(e);
+    }
+    return [...byMonth.entries()].sort((a, b) => b[0] - a[0])
+      .map(([i, items]) => ({ key: i, label: `${MONTHS_DE[i % 12]}${(i - (i % 12)) / 12 !== year ? ` ${(i - (i % 12)) / 12}` : ''}`, items }));
+  }, [allEntries, year, month, startIdx]);
+
+  const detailEntry = detailId ? (entries.find((e) => e.id === detailId) || allEntries.find((e) => e.id === detailId) || null) : null;
 
   // "Verfügbar jetzt": laufender Stand über alle Monate (nicht der angezeigte Monat). Die Posten des
   // angezeigten Monats kommen aus dem lokalen Stand, damit Abhaken sofort wirkt.
@@ -435,6 +482,8 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
       ) : filter === 'offen' ? (
         <OffenList
           entries={entries}
+          earlier={earlierOpen}
+          monthLabel={MONTHS_DE[month - 1]}
           onOpenModal={openEntry}
           onTogglePaid={handleTogglePaid}
           onEdit={editEntry}

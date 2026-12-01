@@ -16,9 +16,9 @@ import ActionToast from '../../../core/components/ActionToast';
 import { WizardFoot, WizardFrame } from '../../../core/components/wizard/WizardKit';
 import { fmtDate, parseMoney } from '../../../core/lib/wizardDates';
 import * as finData from '../lib/finData';
-import { formatEur, getTemplateStatus, intervalLabel, isSparschweinDirectWithdrawal, localTodayStr } from '../lib/finance';
+import { MONTHS_DE, formatEur, getTemplateStatus, intervalLabel, isSparschweinDirectWithdrawal, localTodayStr } from '../lib/finance';
 import {
-  available, dueOf, incomeMode, incomeState, isIncomeTemplate, suggestedAmount,
+  available, dedupeIncome, dueOf, incomeMode, incomeState, isIncomeTemplate, suggestedAmount,
 } from '../lib/income';
 import RecurringSheet from './RecurringSheet';
 import Icon from '../../../core/components/Icon';
@@ -101,6 +101,7 @@ export default function IncomeView() {
   const [confirm, setConfirm] = useState(null); // Vorlage
   const [sheet, setSheet] = useState(null); // { item } bearbeiten, {} neu
   const [undo, setUndo] = useState(null); // { id, title }
+  const [showPrev, setShowPrev] = useState(false); // frühere Monate aufgeklappt
   const sessionRef = useRef(session);
   useEffect(() => { sessionRef.current = session; }, [session]);
   const today = localTodayStr();
@@ -121,11 +122,23 @@ export default function IncomeView() {
   useEffect(() => { load(); }, [load, version]);
 
   const active = templates.filter((t) => getTemplateStatus(t) !== 'expired');
-  const history = entries
+  // Eingänge: die des laufenden Monats oben, frühere Monate eingeklappt darunter (nach Monat gruppiert)
+  const incomes = dedupeIncome(entries)
     // Sparschwein-Entnahmen sind Umbuchungen, keine Eingänge
     .filter((e) => INCOME.has(e.category) && !e.deleted_at && !isSparschweinDirectWithdrawal(e) && dueOf(e) <= today)
-    .sort((a, b) => (dueOf(a) < dueOf(b) ? 1 : -1))
-    .slice(0, 8);
+    .sort((a, b) => (dueOf(a) < dueOf(b) ? 1 : -1));
+  const ym = today.slice(0, 7);
+  const history = incomes.filter((e) => dueOf(e).slice(0, 7) === ym);
+  const earlierGroups = [];
+  for (const e of incomes) {
+    const key = dueOf(e).slice(0, 7);
+    if (key === ym) continue;
+    let g = earlierGroups[earlierGroups.length - 1];
+    if (!g || g.key !== key) { g = { key, label: `${MONTHS_DE[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`, items: [] }; earlierGroups.push(g); }
+    g.items.push(e);
+  }
+  const earlierCount = earlierGroups.reduce((n, g) => n + g.items.length, 0);
+  const monthName = MONTHS_DE[Number(ym.slice(5, 7)) - 1];
 
   async function undoConfirm(id) {
     try {
@@ -199,9 +212,9 @@ export default function IncomeView() {
       })}
       <button type="button" className="inc-add" onClick={() => setSheet({})}><span aria-hidden="true"><Icon name="plus" size={null} className="glyph" /></span>Einnahme hinzufügen</button>
 
-      <div className="inc-sec"><b>Eingänge</b><span>{history.length}</span></div>
+      <div className="inc-sec"><b>Eingänge {monthName}</b><span>{history.length}</span></div>
       <div className="inc-hist">
-        {history.length === 0 && <p className="inc-empty">Noch keine Eingänge.</p>}
+        {history.length === 0 && <p className="inc-empty">Noch keine Eingänge im {monthName}</p>}
         {history.map((e) => (
           <div key={e.id} className="inc-hrow">
             <span><b>{e.name}</b><small>{fmtD(dueOf(e))}</small></span>
@@ -209,6 +222,30 @@ export default function IncomeView() {
           </div>
         ))}
       </div>
+
+      {earlierCount > 0 && (
+        <>
+          <button type="button" className="inc-prevtog" aria-expanded={showPrev} onClick={() => setShowPrev((v) => !v)}>
+            <span>Frühere Monate</span><em>{earlierCount}</em><i aria-hidden="true">›</i>
+          </button>
+          {showPrev && earlierGroups.map((g) => (
+            <section key={g.key} className="inc-prev">
+              <div className="inc-prev-h">
+                <b>{g.label}</b>
+                <span>{formatEur(g.items.reduce((s, e) => s + Number(e.amount || 0), 0))}</span>
+              </div>
+              <div className="inc-hist">
+                {g.items.map((e) => (
+                  <div key={e.id} className="inc-hrow">
+                    <span><b>{e.name}</b><small>{fmtD(dueOf(e))}</small></span>
+                    <b className="inc-plus">+ {NF.format(Number(e.amount))}</b>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </>
+      )}
 
       {confirm && (
         <ConfirmSheet

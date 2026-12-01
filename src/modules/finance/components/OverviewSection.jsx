@@ -16,8 +16,6 @@ import {
   getTemplateStatus,
   isSparschweinDeposit,
   isSparschweinDirectWithdrawal,
-  openAmount,
-  isOpenExpense,
   isIncomePending,
   isListedEntry,
   localTodayStr,
@@ -118,16 +116,12 @@ export default function OverviewSection({ onNavigate }) {
   // Einnahmen mit Fälligkeitsdatum in der Zukunft zählen erst ab diesem Tag (lib/income.js, available).
   const today = localTodayStr();
 
-  // Sparschwein-Einlagen sind KEINE offenen Posten — sofort verbucht,
-  // müssen nie "bezahlt" werden. Ausschließen, sonst tauchen sie als
-  // offene Posten auf (Übersicht + "Offene Posten"-Bereich).
-  // Offen ist nur der noch nicht bezahlte Teil (Bar/Gutschein/Sparschwein gelten
-  // sofort als bezahlt, auch bei geteilter Zahlung).
-  const offene = entries.filter(isOpenExpense);
-  const offeneSumme = offene.reduce((s, e) => s + openAmount(e), 0);
 
   // "Verfügbar jetzt": alle Eingänge bis heute minus alles Bezahlte, ohne Monatsgrenze (lib/income.js)
   const stand = available(allEntries, today, startIdx);
+  // Offene Posten wie in der Fokuskarte: alle Monate ab dem Startmonat (nicht nur der laufende)
+  const offeneAnzahl = stand.offen.length;
+  const offeneSumme = stand.offenSum;
 
   const expiring =
     templates.filter((t) => getTemplateStatus(t) === 'expiring').length +
@@ -149,11 +143,11 @@ export default function OverviewSection({ onNavigate }) {
       />
 
       {/* Offene Posten: nur sichtbar, wenn wirklich etwas offen ist */}
-      {offene.length > 0 && (
+      {offeneAnzahl > 0 && (
         <button type="button" className="fin-open-strip" onClick={() => onNavigate('offen')}>
           <span className="fin-open-strip-badge" aria-hidden="true"><AreaIcon id="clock" size={20} /></span>
           <span className="fin-open-strip-text">
-            <b>{offene.length === 1 ? '1 offener Posten' : `${offene.length} offene Posten`}</b>
+            <b>{offeneAnzahl === 1 ? '1 offener Posten' : `${offeneAnzahl} offene Posten`}</b>
             <small>noch zu bezahlen</small>
           </span>
           <span className="fin-open-strip-sum">{formatEur(offeneSumme)}</span>
