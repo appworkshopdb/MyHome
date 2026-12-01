@@ -226,7 +226,7 @@ export default function IncomeView() {
       {earlierCount > 0 && (
         <>
           <button type="button" className="inc-prevtog" aria-expanded={showPrev} onClick={() => setShowPrev((v) => !v)}>
-            <span>Frühere Monate</span><em>{earlierCount}</em><i aria-hidden="true">›</i>
+            <span>Frühere Monate</span><em>{earlierCount}</em><i aria-hidden="true"><Icon name="open" size={null} className="glyph" /></i>
           </button>
           {showPrev && earlierGroups.map((g) => (
             <section key={g.key} className="inc-prev">
