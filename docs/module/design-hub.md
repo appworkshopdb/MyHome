@@ -18,11 +18,12 @@ Zeichen (Symbol + Name bleiben). Kontraste vor Änderungen nachrechnen (Text ≥
 Die neue Optik steht in `styles/design-v2.css` (zuletzt geladene Datei; übersteuert `app-extra.css`),
 Bausteine: `FocusCard` (Verlauf der Familie, optional `family`), `AreaList variant="tiles"` +
 `AreaRow icon/featured` (Bereiche als Kacheln, Symbole in `AreaIcons.jsx`), `Ring.jsx`, `HubTiles.jsx`.
-Hub-Reihenfolge: Tagesplan (zeigt NUR die heutigen Google-Termine; Training, Gewohnheiten, Aufgaben und Zahlungen stehen in eigenen Karten), Saldo + Gewohnheiten +
+Hub-Reihenfolge: Tagesplan (mit "Als Nächstes" = erstes offenes Training), Saldo + Gewohnheiten +
 Training, Ernährung (`NutritionBlock`, in den Modulen `variant="hero"`), Aufgaben, Kalender/Statistiken.
 Logik, Texte, Links und Daten sind dieselben wie vorher; die Ernährung steht nicht mehr IM Tagesplan.
 
-Hub-Details: Das Auge in der Saldo-Karte blendet Beträge aus (`core/lib/privacyStore.js`,
+Hub-Details: Der Tagesplan zeigt den Fortschritt als Linienbalken unter der Überschrift, Termine stehen in einer
+eigenen kleinen Liste über der übrigen. Das Auge in der Saldo-Karte blendet Beträge aus (`core/lib/privacyStore.js`,
 `components/Money.jsx` zeigt statt des Betrags einen weichgezeichneten Platzhalter, der echte Wert steckt dann nicht im DOM; je Nutzer in `body_profile.hide_amounts`, Migration `supabase/hide_amounts_migration.sql`, ohne sie nur lokal).
 Die Saldo-Karte im Hub ist seit 26.11.2026 dieselbe Karte "Verfügbar jetzt" wie in Finanzen (`core/components/AvailableCard.jsx`, Rechnung `core/lib/finAvailable.js`); Ein/Aus/Spar sind entfallen. Das Muster "Zahlungen im Tagesplan" ist bisher nur im Hub angewendet (Saldo-Karte, Zahlungen im Tagesplan), Module folgen. Kacheln tragen ihre Überschrift
 innerhalb der Karte (auch "Aufgaben"); "+ Mahlzeit eintragen" gibt es nur noch in der Ernährungs-Hero-Karte. Im Hub gibt es keinen Plus-Knopf (`GlobalFab`), Aufgaben legt der Knopf "Neue Aufgabe" in der Aufgaben-Karte an.

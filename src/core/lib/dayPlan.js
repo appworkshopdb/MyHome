@@ -1,12 +1,31 @@
 // core/lib/dayPlan.js
 // Baut aus den bereits geladenen Hub-Daten den Tagesplan. Reine Funktion,
-// kein Netzwerk. Der Tagesplan im Hub zeigt nur die Termine (`events`); Training,
-// Gewohnheiten und Zahlungen berechnet die Funktion weiter, weil die Hub-Kacheln
-// (z. B. TrainingTile) sie brauchen.
+// kein Netzwerk — Abhaken läuft über die Handler im Hub (eine Wahrheit für
+// Habits, Workouts und Zahlungen), der Plan zeigt nur deren Zustand.
 //
 // Datumsvergleiche per String (YYYY-MM-DD, lokal) — kein toISOString().
 
+import { getSupabase } from './supabaseClient';
 import { isDone, todayStr } from './habitsStore.js';
+
+// Gleiche Schreiboperation wie modules/sport/lib/spoData.setWorkoutStatus —
+// hier dupliziert, weil core nicht aus modules importieren darf. Beide
+// schreiben dieselbe Zeile in spo_workouts, das Sport-Modul sieht den
+// Stand beim nächsten Laden (und umgekehrt der Hub beim Öffnen).
+export async function setWorkoutDone(id, done) {
+  const { error } = await getSupabase()
+    .from('spo_workouts')
+    .update({ status: done ? 'done' : 'planned', completed_at: done ? new Date().toISOString() : null })
+    .eq('id', id);
+  if (error) throw error;
+}
+
+// Posten im Tagesplan als bezahlt markieren — gleiche Zeile/Spalte wie
+// finData.togglePaid im Finanzen-Modul (core darf nicht aus modules importieren).
+export async function setEntryPaid(id, paid) {
+  const { error } = await getSupabase().from('fin_entries').update({ paid }).eq('id', id);
+  if (error) throw error;
+}
 
 export function sportLabel(w) {
   if (w.is_rest) return 'Restday';

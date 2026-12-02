@@ -7,7 +7,7 @@ import Money from './components/Money';
 import { getSupabase } from './lib/supabaseClient';
 import { getTodos, toggleTodo, deleteTodo } from './lib/todoData';
 import { getCalendarEvents } from './lib/calendarData';
-import { buildDayPlan } from './lib/dayPlan';
+import { buildDayPlan, setWorkoutDone, setEntryPaid } from './lib/dayPlan';
 import { useGamificationStore } from './lib/gamificationStore.js';
 import { openAmount, isOpenExpense } from './lib/paymentParts';
 import { loadAvailable } from './lib/finAvailable';
@@ -343,6 +343,39 @@ export default function Hub({ onOpenModule, hasWarnings }) {
     catch { setTodos((prev) => prev.map((t) => t.id === id ? { ...t, done: currentDone } : t)); }
   }
 
+  // Training abhaken — gleiche Zeile wie im Sport-Modul (spo_workouts.status)
+  async function handleToggleWorkout(workout) {
+    const wirdErledigt = workout.status !== 'done';
+    const setStatus_ = (st) => setTodaySport((prev) => prev.map((w) => w.id === workout.id ? { ...w, status: st } : w));
+    setStatus_(wirdErledigt ? 'done' : 'planned');
+    try {
+      await setWorkoutDone(workout.id, wirdErledigt);
+      if (wirdErledigt) fb.workoutDone();
+    } catch (e) {
+      console.error('[Hub] Training-Toggle fehlgeschlagen:', e);
+      setStatus_(workout.status);
+    }
+  }
+
+  // Posten im Tagesplan als bezahlt abhaken — verschwindet damit auch aus
+  // Fokuskarte (offene Posten) und Finanzen-Liste "offen".
+  async function handlePayPosten(id) {
+    const vorher = openPosten;
+    const neu = openPosten.filter((p) => p.id !== id);
+    setOpenPosten(neu);
+    fb.todoCheck();
+    try {
+      await setEntryPaid(id, true);
+      writeCache({ income, expense, stand, todaySport, openPosten: neu, todos });
+      // bezahlt ändert "Verfügbar jetzt" und die offenen Zahlungen
+      loadAvailable(session, habTodayStr()).then(setStand).catch(() => {});
+    } catch (e) {
+      console.error('[Hub] Posten als bezahlt markieren fehlgeschlagen:', e);
+      setOpenPosten(vorher);
+    }
+  }
+
+
   async function handleDeleteTodo(id) {
     setTodos((prev) => prev.filter((t) => t.id !== id));
     try { await deleteTodo(id); }
@@ -592,7 +625,14 @@ export default function Hub({ onOpenModule, hasWarnings }) {
 
             {/* Tagesplan — ganz oben, immer sichtbar */}
             <section className="page-section">
-              <DayPlanSection plan={dayPlan} />
+              <DayPlanSection
+                plan={dayPlan}
+                onToggleWorkout={handleToggleWorkout}
+                onToggleHabit={handleToggleHabit}
+                onPayPosten={handlePayPosten}
+                onOpenFinance={() => onOpenModule('finance/offen')}
+                hideAmounts={hideAmounts}
+              />
             </section>
 
             {/* Saldo (Kachel, links hoch) + Gewohnheiten + Training */}
