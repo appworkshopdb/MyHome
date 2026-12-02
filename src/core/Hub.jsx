@@ -426,7 +426,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
 
 
   const dayPlan = buildDayPlan({
-    todos, habits: habHabits, habEntries, workouts: todaySport, events, openPosten, today: todayStr,
+    habits: habHabits, habEntries, workouts: todaySport, events, openPosten, today: todayStr,
   });
 
   // ---- Ladestate ----
@@ -627,7 +627,6 @@ export default function Hub({ onOpenModule, hasWarnings }) {
             <section className="page-section">
               <DayPlanSection
                 plan={dayPlan}
-                onToggleTodo={handleToggleTodo}
                 onToggleWorkout={handleToggleWorkout}
                 onToggleHabit={handleToggleHabit}
                 onPayPosten={handlePayPosten}

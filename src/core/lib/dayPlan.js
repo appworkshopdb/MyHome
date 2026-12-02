@@ -1,7 +1,7 @@
 // core/lib/dayPlan.js
 // Baut aus den bereits geladenen Hub-Daten den Tagesplan. Reine Funktion,
 // kein Netzwerk — Abhaken läuft über die Handler im Hub (eine Wahrheit für
-// Todos, Habits und Workouts), der Plan zeigt nur deren Zustand.
+// Habits, Workouts und Zahlungen), der Plan zeigt nur deren Zustand.
 //
 // Datumsvergleiche per String (YYYY-MM-DD, lokal) — kein toISOString().
 
@@ -35,32 +35,17 @@ export function sportLabel(w) {
   return last.charAt(0).toUpperCase() + last.slice(1);
 }
 
-// Fremdquellen im Kalender sind schon als Todo/Training im Plan — nur
-// Google-Termine kommen dazu, sonst stünde alles doppelt da.
+// Aus dem Kalender kommen nur Google-Termine in den Plan. Aufgaben haben ihre
+// eigene Hub-Karte, Training einen eigenen Block — sonst stünde alles doppelt da.
 function plainEvents(events) {
   return (events ?? [])
     .filter((e) => e.source_module === 'google')
     .map((e) => ({ id: e.id, title: e.title, time: e.event_time ? e.event_time.slice(0, 5) : null }));
 }
 
-export function buildDayPlan({ todos = [], habits = [], habEntries = [], workouts = [], events = [], openPosten = [], today = todayStr() }) {
-  // Heute relevante Todos: überfällig, heute fällig oder wichtig ohne Datum.
-  // Heute erledigte bleiben sichtbar (durchgestrichen), damit Abhaken nicht
-  // sofort Zeilen verschwinden lässt.
-  const todayDoneStart = today;
-  const relevant = todos.filter((t) => {
-    if (t.deleted_at) return false;
-    if (t.done) return Boolean(t.done_at) && t.done_at.slice(0, 10) >= todayDoneStart && Boolean(t.due_date ? t.due_date <= today : t.priority);
-    return (t.due_date && t.due_date <= today) || (!t.due_date && t.priority);
-  });
-  const todoItems = relevant
-    .map((t) => ({
-      id: t.id, title: t.title, done: Boolean(t.done),
-      overdue: !t.done && Boolean(t.due_date && t.due_date < today),
-      priority: Boolean(t.priority), todo: t,
-    }))
-    .sort((a, b) => (a.done - b.done) || (b.overdue - a.overdue) || (b.priority - a.priority));
-
+export function buildDayPlan({ habits = [], habEntries = [], workouts = [], events = [], openPosten = [], today = todayStr() }) {
+  // Aufgaben (todos) stehen bewusst NICHT im Tagesplan — sie haben ihre eigene
+  // Karte "Aufgaben" im Hub.
   const workoutItems = workouts
     .filter((w) => !w.is_rest)
     .map((w) => ({ id: w.id, title: sportLabel(w), done: w.status === 'done', minutes: w.duration_min ?? null, workout: w }));
@@ -80,12 +65,11 @@ export function buildDayPlan({ todos = [], habits = [], habEntries = [], workout
     .map((p) => ({ id: p.id, title: p.name, amount: Number(p.amount || 0), overdue: p.due_date < today }))
     .sort((a, b) => (b.overdue - a.overdue) || (b.amount - a.amount));
 
-  const all = [...todoItems, ...workoutItems, ...habitItems];
+  const all = [...workoutItems, ...habitItems];
   return {
     events: eventItems,
     workouts: workoutItems,
     restDay,
-    todos: todoItems,
     habits: habitItems,
     posten: postenItems,
     total: all.length,

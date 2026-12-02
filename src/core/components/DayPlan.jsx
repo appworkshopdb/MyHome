@@ -85,7 +85,7 @@ export function NutritionBlock({ data, onOpen, label = 'Ernährung', hideOpen = 
   );
 }
 
-export function DayPlanSection({ plan, onToggleTodo, onToggleWorkout, onToggleHabit, onPayPosten, onOpenFinance, hideAmounts = false }) {
+export function DayPlanSection({ plan, onToggleWorkout, onToggleHabit, onPayPosten, onOpenFinance, hideAmounts = false }) {
   const pct = plan.total > 0 ? plan.done / plan.total : 0;
   // Erstes noch offenes Training: eigener "Als Nächstes"-Block mit Erledigt-Knopf,
   // gleiche Aktion wie das Häkchen in der Liste (onToggleWorkout).
@@ -156,17 +156,11 @@ export function DayPlanSection({ plan, onToggleTodo, onToggleWorkout, onToggleHa
         </div>
       )}
 
-      {(workouts.length > 0 || plan.todos.length > 0 || plan.habits.length > 0 || plan.posten.length > 0) && (
+      {(workouts.length > 0 || plan.habits.length > 0 || plan.posten.length > 0) && (
         <div className="dayplan-list">
           {workouts.map((w) => (
             <Row key={w.id} done={w.done} icon="💪" title={w.title} family="sport" tag="Training"
               onToggle={() => onToggleWorkout(w.workout)} />
-          ))}
-
-          {plan.todos.map((t) => (
-            <Row key={t.id} done={t.done} title={t.title} family="n" tag="Aufgabe"
-              sub={t.overdue ? 'überfällig' : t.priority ? 'Wichtig' : null} critical={t.overdue}
-              onToggle={() => onToggleTodo(t.id, t.done)} />
           ))}
 
           {plan.habits.map((h) => (
