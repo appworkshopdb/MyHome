@@ -1683,3 +1683,7 @@ button.cl-row-btn { cursor: pointer; }
 .dayplan-ev .dayplan-row-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dayplan-ev.done .dayplan-row-title { text-decoration: line-through; color: var(--text-muted); }
 .dayplan-ev.done .dayplan-time { opacity: 0.6; }
+
+/* Erledigte Aufgaben: nur der Inhalt wird gedämpft, die Zeile bleibt deckend (sonst scheinen die Wisch-Knöpfe durch) */
+.swp-row.hub-todo-row.done { opacity: 1; }
+.swp-row.hub-todo-row.done > * { opacity: 0.45; }

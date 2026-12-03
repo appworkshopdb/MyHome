@@ -77,6 +77,19 @@ const BEREICH_TITEL = {
   kalender:     'Diese Woche',
 };
 
+// Erledigte Aufgaben: die zuletzt erledigte steht oben, behalten werden nur die letzten 10;
+// ältere werden gelöscht (Soft-Delete), sobald neue dazukommen.
+const KEEP_DONE = 10;
+const doneTime = (t) => (t.done_at ? Date.parse(t.done_at) || 0 : 0);
+function doneNewestFirst(list) {
+  return list.filter((t) => t.done).sort((a, b) => doneTime(b) - doneTime(a));
+}
+function splitDone(list) {
+  const excess = doneNewestFirst(list).slice(KEEP_DONE);
+  const ids = new Set(excess.map((t) => t.id));
+  return { kept: list.filter((t) => !ids.has(t.id)), excess };
+}
+
 function formatDueDate(dueDateStr, todayStr) {
   if (!dueDateStr) return null;
   const diff = Math.round((new Date(dueDateStr) - new Date(todayStr)) / 86400000);
@@ -263,8 +276,10 @@ export default function Hub({ onOpenModule, hasWarnings }) {
       setExpense(exp);
       setTodaySport(sport);
       setOpenPosten(posten);
-      setTodos(todoList);
-      writeCache({ income: inc, expense: exp, stand: verfuegbar, todaySport: sport, openPosten: posten, todos: todoList });
+      const { kept: todosKept, excess: todosAlt } = splitDone(todoList);
+      todosAlt.forEach((t) => deleteTodo(t.id).catch(() => {}));
+      setTodos(todosKept);
+      writeCache({ income: inc, expense: exp, stand: verfuegbar, todaySport: sport, openPosten: posten, todos: todosKept });
       setCacheZeit(null);
       setStatus(inc > 0 || exp > 0 || sport.length > 0 || todoList.length > 0 ? 'daten' : 'leer');
     } catch (e) {
@@ -343,7 +358,9 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   async function handleToggleTodo(id, currentDone) {
     const next = !currentDone;
     const updatedTodos = todos.map((t) => t.id === id ? { ...t, done: next, done_at: next ? new Date().toISOString() : null } : t);
-    setTodos(updatedTodos);
+    const { kept, excess } = splitDone(updatedTodos);
+    setTodos(kept);
+    excess.forEach((t) => deleteTodo(t.id).catch(() => {}));
     if (!currentDone) {
       const offeneNachToggle = updatedTodos.filter((t) => !t.done);
       if (offeneNachToggle.length === 0) {
@@ -400,13 +417,15 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   }
 
 
-  // Wisch-Knöpfe einer Aufgabe: Bearbeiten (TodoSheet) und Erledigt / Wiederherstellen
+  // Wisch-Knöpfe einer Aufgabe: Bearbeiten (TodoSheet), Erledigt / Wiederherstellen, Löschen.
+  // Der zweite Wisch löst Erledigt aus (nicht Löschen).
   function todoActions(todo) {
     return [
       { key: 'edit', icon: 'edit', label: `${todo.title} bearbeiten`, onPress: () => openEditTodo(todo) },
       { key: 'ok', tone: 'ok', icon: todo.done ? 'restore' : 'check',
         label: todo.done ? `${todo.title} wiederherstellen` : `${todo.title} als erledigt markieren`,
         onPress: () => handleToggleTodo(todo.id, todo.done) },
+      { key: 'del', tone: 'danger', icon: 'trash', label: `${todo.title} löschen`, onPress: () => handleDeleteTodo(todo.id) },
     ];
   }
 
@@ -442,7 +461,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   ));
   const todosAlle     = todos.filter((t) => !t.done);
   const todosWichtig  = todos.filter((t) => !t.done && t.priority);
-  const todosErledigt = todos.filter((t) => t.done);
+  const todosErledigt = doneNewestFirst(todos);
   const visibleTodos =
     todoView === 'heute'    ? todosHeute   :
     todoView === 'wichtig'  ? todosWichtig :
@@ -568,7 +587,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
           {todoView !== 'erledigt' && (
             <div className="hub-todo-list">
               {visibleTodos.map((todo) => (
-                <SwipeRow key={todo.id} rowClassName="hub-todo-row" actions={todoActions(todo)}>
+                <SwipeRow key={todo.id} rowClassName="hub-todo-row" actions={todoActions(todo)} commit="ok">
                   <button
                     className={`hub-todo-check ${todo.done ? 'checked' : ''}`}
                     onClick={() => handleToggleTodo(todo.id, todo.done)}
@@ -587,11 +606,6 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                       </span>
                     )}
                   </div>
-                  <button
-                    className="hub-todo-delete"
-                    onClick={() => handleDeleteTodo(todo.id)}
-                    aria-label="Löschen"
-                  ><Icon name="close" size={null} className="glyph" /></button>
                 </SwipeRow>
               ))}
             </div>
@@ -603,7 +617,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                 <div className="hub-todo-empty">Noch nichts erledigt.</div>
               ) : (
                 todosErledigt.map((todo) => (
-                  <SwipeRow key={todo.id} rowClassName="hub-todo-row done" actions={todoActions(todo)}>
+                  <SwipeRow key={todo.id} rowClassName="hub-todo-row done" actions={todoActions(todo)} commit="ok">
                     <button
                       className="hub-todo-check checked"
                       onClick={() => handleToggleTodo(todo.id, todo.done)}
@@ -615,11 +629,6 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                         <span className="hub-todo-meta">{formatDueDate(todo.due_date, todayStr)}</span>
                       )}
                     </div>
-                    <button
-                      className="hub-todo-delete"
-                      onClick={() => handleDeleteTodo(todo.id)}
-                      aria-label="Löschen"
-                    ><Icon name="close" size={null} className="glyph" /></button>
                   </SwipeRow>
                 ))
               )}
@@ -712,7 +721,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                   const label = todoStatus(todo, todayStr);
                   const kritisch = Boolean(todo.due_date && todo.due_date < todayStr);
                   return (
-                    <SwipeRow key={todo.id} rowClassName="hub-task-row" actions={todoActions(todo)}>
+                    <SwipeRow key={todo.id} rowClassName="hub-task-row" actions={todoActions(todo)} commit="ok">
                       <button
                         className="hub-task-check"
                         onClick={() => handleToggleTodo(todo.id, todo.done)}

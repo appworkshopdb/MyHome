@@ -4,12 +4,12 @@ import Icon from './Icon';
 // Zeile, die sich nach links wischen lässt und dahinter Knöpfe zeigt (z. B. Bearbeiten / Erledigt
 // oder Bearbeiten / Löschen). Gedacht für Listenzeilen im Hub (Termine, Aufgaben) und in Finanzen.
 //
-//   <SwipeRow actions={[{ key, label, icon, tone, onPress }, …]} className rowClassName rowProps cssVars focusable>
+//   <SwipeRow actions={[{ key, label, icon, tone, onPress }, …]} commit className rowClassName rowProps cssVars focusable>
 //     …Inhalt der Zeile…
 //   </SwipeRow>
 //
-// Ein Wisch öffnet die Knöpfe, ein zweiter Wisch nach links bei offener Zeile löst die LETZTE Aktion
-// aus (wie ein Tipp auf den letzten Knopf). Tipp auf die offene Zeile oder Wisch nach rechts schließt.
+// Ein Wisch öffnet die Knöpfe, ein zweiter Wisch nach links bei offener Zeile löst die Aktion `commit`
+// aus (Schlüssel einer Aktion, Standard: die letzte), wie ein Tipp auf deren Knopf. Tipp auf die offene Zeile oder Wisch nach rechts schließt.
 // tone: 'neutral' (Standard) | 'ok' (grün) | 'danger' (rot). Es ist immer höchstens eine Zeile offen.
 // Mit der Tastatur: Pfeil links öffnet, Pfeil rechts/Esc schließt (Fokus in der Zeile); mit `focusable`
 // ist die Zeile selbst fokussierbar (Enter/Leertaste öffnet).
@@ -25,7 +25,7 @@ let active = null;
 function activate(ref) { if (active && active !== ref) active.current(); active = ref; }
 function deactivate(ref) { if (active === ref) active = null; }
 
-export default function SwipeRow({ actions, className = '', rowClassName = '', cssVars, rowProps, focusable = false, children }) {
+export default function SwipeRow({ actions, commit, className = '', rowClassName = '', cssVars, rowProps, focusable = false, children }) {
   const itemRef = useRef(null);
   const rowRef = useRef(null);
   const drag = useRef(null);
@@ -34,7 +34,8 @@ export default function SwipeRow({ actions, className = '', rowClassName = '', c
   const [open, setOpen] = useState(false);
 
   const W = actions.length * BTN + (actions.length - 1) * GAP + PAD;
-  const last = actions[actions.length - 1];
+  // Aktion des zweiten Wischs: `commit` (Schlüssel einer Aktion), sonst die letzte
+  const last = actions.find((a) => a.key === commit) ?? actions[actions.length - 1];
   const setX = (x) => rowRef.current?.style.setProperty('--x', `${x}px`);
 
   function close() { setOpen(false); setX(0); }
