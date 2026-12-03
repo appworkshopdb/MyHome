@@ -122,6 +122,15 @@ export const CATEGORY_ORDER = [
   'Vorrat', 'Getränke', 'Snacks & Süßes', 'Drogerie', 'Sonstiges',
 ];
 
+// Symbol je Kategorie (Namen aus core/components/Icon.jsx)
+export const CATEGORY_ICON = {
+  'Obst & Gemüse': 'cat-obst', 'Brot & Backwaren': 'cat-brot', 'Milch & Eier': 'cat-milch',
+  'Fleisch & Fisch': 'cat-fleisch', 'Tiefkühl': 'cat-tiefkuehl', 'Nudeln & Reis': 'cat-nudeln',
+  'Vorrat': 'cat-vorrat', 'Getränke': 'cat-getraenke', 'Snacks & Süßes': 'cat-snacks',
+  'Drogerie': 'cat-drogerie', 'Sonstiges': 'cat-sonstiges',
+};
+export const categoryIcon = (cat) => CATEGORY_ICON[cat] || 'cat-sonstiges';
+
 export function getCategory(name) {
   if (!name) return 'Sonstiges';
   const exact = CATEGORY_MAP[name.trim()];

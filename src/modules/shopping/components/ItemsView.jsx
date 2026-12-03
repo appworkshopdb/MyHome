@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   loadItems, saveItem, toggleItemDone, deleteItem, resetAllItems,
 } from '../lib/shoData.js';
-import { ALL_SUGGESTIONS, CATEGORY_ORDER, STORE_NAMES, UNIT_OPTIONS, getCategory, isOnList, suggestionRows } from '../lib/data/items.js';
+import { ALL_SUGGESTIONS, CATEGORY_ORDER, STORE_NAMES, UNIT_OPTIONS, categoryIcon, getCategory, isOnList, suggestionRows } from '../lib/data/items.js';
 import { takeFreshItems } from '../../../core/lib/shoppingHandoff.js';
 import { fb } from '../../../core/lib/feedback';
 import { useUi } from '../../../core/lib/UiContext';
@@ -244,7 +244,7 @@ export default function ItemsView({ list, onBack }) {
       {openGroups.map(({ cat, items: catItems }) => (
         <div key={cat} className="sho-category-group">
           {openGroups.length > 1 && (
-            <div className="sho-category-label">{cat}</div>
+            <div className="sho-category-label"><Icon name={categoryIcon(cat)} size={18} />{cat}</div>
           )}
           <div className="sho-items-list">
             {catItems.map((item) => (

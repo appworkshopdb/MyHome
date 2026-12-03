@@ -18,6 +18,7 @@ Zeilen sind per `SwipeRow` wischbar (Bearbeiten / Löschen, zweiter Wisch lösch
 die Zeile öffnet weiter das Bearbeiten. Läden-Filter als `FilterChip`. Modulfarbe Einkauf ist Mandarine (seit 03.12.2026).
 Vorschläge: `ALL_SUGGESTIONS` blendet Einzahl-Doppelte aus (`SUGGEST_HIDE` in `lib/data/items.js`), die bleiben aber in
 `CATEGORY_MAP`; Reihenfolge der Kategorien: `CATEGORY_ORDER` (auch Schritt 3 im Anlege-Wizard gruppiert danach).
+Kategorie-Symbole: Linien-Symbole `cat-*` in `core/components/Icon.jsx`, Zuordnung `CATEGORY_ICON`/`categoryIcon()` in `lib/data/items.js`; sie stehen in den Kategorie-Überschriften der Liste und in Schritt 3 des Anlege-Wizards (Paket A, 03.12.2026).
 Doppelte Artikel: `isOnList()`/`suggestionRows()` (`lib/data/items.js`) kennzeichnen beim Tippen in der Vorschlagszeile (Liste und Wizard) den Artikel mit `DupTag` (Info-Symbol, orange, fett: "Schon aufgeschrieben"); steht der getippte Name nicht unter den Vorschlägen, kommt er als eigene Zeile obenauf. Nur Hinweis, Hinzufügen bleibt erlaubt.
 (`data-sho-items` am `<html>`, gesetzt von `ShoppingModule`). Einheiten "Zehe"/"Scheibe" gibt es auch in der
 Einkaufsliste (`UNIT_OPTIONS`).

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { saveItem, saveList, loadItems, loadTemplates, deleteList } from '../lib/shoData';
 import { STORES, DAY_PARTS } from '../lib/data/stores';
-import { ALL_SUGGESTIONS, CATEGORY_ORDER, UNIT_OPTIONS, getCategory, isOnList, suggestionRows } from '../lib/data/items';
+import { ALL_SUGGESTIONS, CATEGORY_ORDER, UNIT_OPTIONS, categoryIcon, getCategory, isOnList, suggestionRows } from '../lib/data/items';
 import { notifyShoppingChanged } from '../../../core/lib/shoppingHandoff';
 import DupTag from './DupTag';
 import SheetShell from '../../../core/components/SheetShell';
@@ -325,7 +325,7 @@ export default function ShoppingQuickSheet({ onClose, onSaved }) {
               <div>
                 {itemGroups.map(({ cat, rows }) => (
                   <div key={cat}>
-                    <div className="wz-catlabel">{cat}</div>
+                    <div className="wz-catlabel"><Icon name={categoryIcon(cat)} size={18} />{cat}</div>
                     {rows.map(({ it, idx }) => (
                       <div className="wz-item" key={`${it.name}-${idx}`}>
                         <i />
