@@ -40,3 +40,10 @@ Kalender direkt mit der Detailansicht des Termins, `CalendarView initialDetail`)
 über `setEventDone`); ein zweiter Wisch bei offener Karte hakt ebenfalls ab, bei erledigten Terminen wird der Haken zum Pfeil (wieder öffnen).
 Erledigte Termine zählen in "x / y erledigt" mit. `SWIPE_W` (JS) und `--dp-ev-w` (CSS) müssen übereinstimmen.
 
+Wischen (`core/components/SwipeRow.jsx`, Styles `.swp*` in `design-v2.css`): Zeile nach links ziehen zeigt Knöpfe dahinter, ein zweiter Wisch löst die
+LETZTE Aktion aus; Tipp auf die offene Zeile oder Wisch nach rechts schließt, es ist immer nur eine Zeile offen. Eingebaut bei Terminen im
+Tagesplan (Bearbeiten / Erledigt), Aufgaben in der Hub-Karte und in der Aufgabenansicht (Bearbeiten / Erledigt bzw. Wiederherstellen) und bei den
+Posten in Finanzen (`MonthsView`, Buchungen UND Offen: Bearbeiten / Löschen; die sichtbaren Stift-/Mülleimer-Knöpfe sind dafür entfallen, der
+zweite Wisch fragt wie der Knopf per `confirmDialog` nach). Neue Zeile = `<SwipeRow actions=… rowClassName=…>`; die Zeile braucht einen
+deckenden Hintergrund (`--swp-bg`, Standard Kartenfläche), Trennlinien gehören an den Wrapper (siehe Regeln unter "Zeilen, die vorher …").
+
