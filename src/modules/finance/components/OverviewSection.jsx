@@ -54,8 +54,8 @@ export default function OverviewSection({ onNavigate }) {
   const [entries,   setEntries]   = useState(snap?.entries ?? []);
   const [templates, setTemplates] = useState(snap?.templates ?? []);
   const [contracts, setContracts] = useState(snap?.contracts ?? []);
-  const [allEntries, setAllEntries] = useState(snap?.allEntries ?? []);
-  const [startIdx, setStartIdx] = useState(snap?.startIdx ?? -Infinity);
+  // "Verfügbar jetzt" als Zusammenfassung: die vielen Posten aller Monate werden nicht gehalten oder zwischengespeichert
+  const [standData, setStandData] = useState(snap?.standData ?? null);
   const [loading,   setLoading]   = useState(!snap);
   const hasData = useRef(Boolean(snap)); // schon etwas anzuzeigen → kein Ladezustand beim Aktualisieren
 
@@ -75,18 +75,18 @@ export default function OverviewSection({ onNavigate }) {
         db.getEntriesByMonth(s, year, month),
         db.getFixTemplates(s),
         db.getContracts(s),
-        db.getAllEntries(s), // "Verfügbar jetzt" rechnet monatsübergreifend ab dem Startmonat
+        db.getAllEntries(s), // "Verfügbar jetzt" rechnet monatsübergreifend ab dem Startmonat (nur gerechnet, nicht gespeichert)
         db.getFinStartIdx(s, localTodayStr()),
       ]);
       const added = await db.applyMissingFixTemplatesWith(s, year, month, ts, es0);
       const es = added > 0 ? await db.getEntriesByMonth(s, year, month) : es0;
       setEntries(es);
-      setAllEntries(all);
-      setStartIdx(st);
+      const sd = standSummary(available(all, localTodayStr(), st));
+      setStandData(sd);
       setTemplates(ts);
       setContracts(cs);
       hasData.current = true;
-      snapshotSet(s?.user?.id, `fin:overview:${year}-${month}`, { entries: es, allEntries: all, startIdx: st, templates: ts, contracts: cs });
+      snapshotSet(s?.user?.id, `fin:overview:${year}-${month}`, { entries: es, standData: sd, templates: ts, contracts: cs });
     } catch (e) {
       console.error(e);
     } finally {
@@ -113,15 +113,11 @@ export default function OverviewSection({ onNavigate }) {
       .filter((e) => e.category === c.key && !isSparschweinDeposit(e))
       .reduce((s, e) => s + Number(e.amount || 0), 0),
   }));
-  // Einnahmen mit Fälligkeitsdatum in der Zukunft zählen erst ab diesem Tag (lib/income.js, available).
-  const today = localTodayStr();
 
-
-  // "Verfügbar jetzt": alle Eingänge bis heute minus alles Bezahlte, ohne Monatsgrenze (lib/income.js)
-  const stand = available(allEntries, today, startIdx);
+  // "Verfügbar jetzt": alle Eingänge bis heute minus alles Bezahlte, ohne Monatsgrenze (core/lib/finAvailable.js)
   // Offene Posten wie in der Fokuskarte: alle Monate ab dem Startmonat (nicht nur der laufende)
-  const offeneAnzahl = stand.offen.length;
-  const offeneSumme = stand.offenSum;
+  const offeneAnzahl = standData?.offenCount ?? 0;
+  const offeneSumme = standData?.offenSum ?? 0;
 
   const expiring =
     templates.filter((t) => getTemplateStatus(t) === 'expiring').length +
@@ -134,7 +130,7 @@ export default function OverviewSection({ onNavigate }) {
     <>
       {/* Fokuskarte: Verfügbar jetzt (dieselbe Karte wie in Buchungen, Offene Posten und Hub); antippen öffnet die Einnahmen */}
       <AvailableCard
-        stand={standSummary(stand)}
+        stand={standData}
         loading={loading}
         flow
         right="Einnahmen ›"

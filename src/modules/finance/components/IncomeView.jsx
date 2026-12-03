@@ -16,9 +16,10 @@ import ActionToast from '../../../core/components/ActionToast';
 import { WizardFoot, WizardFrame } from '../../../core/components/wizard/WizardKit';
 import { fmtDate, parseMoney } from '../../../core/lib/wizardDates';
 import * as finData from '../lib/finData';
+import { loadAvailable } from '../../../core/lib/finAvailable';
 import { MONTHS_DE, formatEur, getTemplateStatus, intervalLabel, isSparschweinDirectWithdrawal, localTodayStr } from '../lib/finance';
 import {
-  available, dedupeIncome, dueOf, incomeMode, incomeState, isIncomeTemplate, suggestedAmount,
+  dedupeIncome, dueOf, incomeMode, incomeState, isIncomeTemplate, suggestedAmount,
 } from '../lib/income';
 import RecurringSheet from './RecurringSheet';
 import Icon from '../../../core/components/Icon';
@@ -29,20 +30,21 @@ const fmtD = (s) => { const [y, m, d] = String(s).slice(0, 10).split('-'); retur
 const fmtDs = (s) => { const [, m, d] = String(s).slice(0, 10).split('-'); return `${d}.${m}.`; };
 const INCOME = new Set(['fixeinnahmen', 'sonstige_einnahmen']);
 
-function ConfirmSheet({ tpl, entries, today, startIdx, onClose, onDone }) {
+function ConfirmSheet({ tpl, entries, today, standVerf, onClose, onDone }) {
   const { session } = useAuth();
   const { showToast } = useUi();
   const [value, setValue] = useState(NF.format(suggestedAmount(tpl, entries)));
   const [busy, setBusy] = useState(false);
   const v = parseMoney(value) || 0;
-  const cur = available(entries, today, startIdx).verf;
+  const cur = standVerf ?? 0;
 
   async function save() {
     if (!(v > 0) || busy) return;
     setBusy(true);
     try {
       // Doppelte Bestätigung (z. B. zweimal getippt) ausschließen: noch einmal frisch prüfen
-      const fresh = await finData.getAllEntries(session);
+      const [fy, fm] = today.split('-').map(Number);
+      const fresh = await finData.getEntriesByMonth(session, fy, fm);
       if (!incomeState(tpl, fresh, today).canConfirm) {
         showToast('Dieser Eingang ist schon bestätigt');
         onClose();
@@ -96,12 +98,12 @@ export default function IncomeView() {
   const { version, notifySaved } = useEntrySheet();
   const [templates, setTemplates] = useState([]);
   const [entries, setEntries] = useState([]);
-  const [startIdx, setStartIdx] = useState(-Infinity);
+  const [standVerf, setStandVerf] = useState(null); // aktueller Stand, nur für den Hinweis im Bestätigen-Fenster
   const [loading, setLoading] = useState(true);
   const [confirm, setConfirm] = useState(null); // Vorlage
   const [sheet, setSheet] = useState(null); // { item } bearbeiten, {} neu
   const [undo, setUndo] = useState(null); // { id, title }
-  const [showPrev, setShowPrev] = useState(false); // frühere Monate aufgeklappt
+  const [showPrev, setShowPrev] = useState(false); // letzter Monat aufgeklappt
   const sessionRef = useRef(session);
   useEffect(() => { sessionRef.current = session; }, [session]);
   const today = localTodayStr();
@@ -109,10 +111,20 @@ export default function IncomeView() {
 
   const load = useCallback(async () => {
     try {
-      const [ts, es, st] = await Promise.all([finData.getFixTemplates(sessionRef.current), finData.getAllEntries(sessionRef.current), finData.getFinStartIdx(sessionRef.current, localTodayStr())]);
-      setStartIdx(st);
+      // Nur der laufende und der letzte Monat werden geladen und gehalten, ältere Eingänge nicht.
+      const s = sessionRef.current;
+      const [cy, cm] = localTodayStr().split('-').map(Number);
+      const py = cm === 1 ? cy - 1 : cy;
+      const pm = cm === 1 ? 12 : cm - 1;
+      const [ts, curEs, prevEs, sum] = await Promise.all([
+        finData.getFixTemplates(s),
+        finData.getEntriesByMonth(s, cy, cm),
+        finData.getEntriesByMonth(s, py, pm),
+        loadAvailable(s, localTodayStr()).catch(() => null),
+      ]);
+      setStandVerf(sum ? sum.verf : null);
       setTemplates(ts.filter(isIncomeTemplate).sort((a, b) => a.name.localeCompare(b.name)));
-      setEntries(es);
+      setEntries([...curEs, ...prevEs]);
     } catch (e) {
       console.error(e);
       showToast('Laden fehlgeschlagen');
@@ -122,22 +134,17 @@ export default function IncomeView() {
   useEffect(() => { load(); }, [load, version]);
 
   const active = templates.filter((t) => getTemplateStatus(t) !== 'expired');
-  // Eingänge: die des laufenden Monats oben, frühere Monate eingeklappt darunter (nach Monat gruppiert)
+  // Eingänge: die des laufenden Monats oben, darunter eingeklappt nur die des letzten Monats
   const incomes = dedupeIncome(entries)
     // Sparschwein-Entnahmen sind Umbuchungen, keine Eingänge
     .filter((e) => INCOME.has(e.category) && !e.deleted_at && !isSparschweinDirectWithdrawal(e) && dueOf(e) <= today)
     .sort((a, b) => (dueOf(a) < dueOf(b) ? 1 : -1));
   const ym = today.slice(0, 7);
+  const [ty, tm] = ym.split('-').map(Number);
+  const prevYm = `${tm === 1 ? ty - 1 : ty}-${String(tm === 1 ? 12 : tm - 1).padStart(2, '0')}`;
   const history = incomes.filter((e) => dueOf(e).slice(0, 7) === ym);
-  const earlierGroups = [];
-  for (const e of incomes) {
-    const key = dueOf(e).slice(0, 7);
-    if (key === ym) continue;
-    let g = earlierGroups[earlierGroups.length - 1];
-    if (!g || g.key !== key) { g = { key, label: `${MONTHS_DE[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`, items: [] }; earlierGroups.push(g); }
-    g.items.push(e);
-  }
-  const earlierCount = earlierGroups.reduce((n, g) => n + g.items.length, 0);
+  const lastMonth = incomes.filter((e) => dueOf(e).slice(0, 7) === prevYm);
+  const lastLabel = `${MONTHS_DE[Number(prevYm.slice(5, 7)) - 1]} ${prevYm.slice(0, 4)}`;
   const monthName = MONTHS_DE[Number(ym.slice(5, 7)) - 1];
 
   async function undoConfirm(id) {
@@ -223,19 +230,19 @@ export default function IncomeView() {
         ))}
       </div>
 
-      {earlierCount > 0 && (
+      {lastMonth.length > 0 && (
         <>
           <button type="button" className="inc-prevtog" aria-expanded={showPrev} onClick={() => setShowPrev((v) => !v)}>
-            <span>Frühere Monate</span><em>{earlierCount}</em><i aria-hidden="true"><Icon name="open" size={null} className="glyph" /></i>
+            <span>Letzter Monat</span><em>{lastMonth.length}</em><i aria-hidden="true"><Icon name="open" size={null} className="glyph" /></i>
           </button>
-          {showPrev && earlierGroups.map((g) => (
-            <section key={g.key} className="inc-prev">
+          {showPrev && (
+            <section className="inc-prev">
               <div className="inc-prev-h">
-                <b>{g.label}</b>
-                <span>{formatEur(g.items.reduce((s, e) => s + Number(e.amount || 0), 0))}</span>
+                <b>{lastLabel}</b>
+                <span>{formatEur(lastMonth.reduce((s, e) => s + Number(e.amount || 0), 0))}</span>
               </div>
               <div className="inc-hist">
-                {g.items.map((e) => (
+                {lastMonth.map((e) => (
                   <div key={e.id} className="inc-hrow">
                     <span><b>{e.name}</b><small>{fmtD(dueOf(e))}</small></span>
                     <b className="inc-plus">+ {NF.format(Number(e.amount))}</b>
@@ -243,7 +250,7 @@ export default function IncomeView() {
                 ))}
               </div>
             </section>
-          ))}
+          )}
         </>
       )}
 
@@ -252,7 +259,7 @@ export default function IncomeView() {
           tpl={confirm}
           entries={entries}
           today={today}
-          startIdx={startIdx}
+          standVerf={standVerf}
           onClose={() => setConfirm(null)}
           onDone={(saved, tpl) => {
             setConfirm(null);
