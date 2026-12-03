@@ -17,7 +17,8 @@ Artikelansicht der Einkaufsliste (`ItemsView.jsx`, Styles am Ende von `design-v2
 Zeilen sind per `SwipeRow` wischbar (Bearbeiten / Löschen, zweiter Wisch löscht; Abhaken bleibt der Knopf links); Tipp auf
 die Zeile öffnet weiter das Bearbeiten. Läden-Filter als `FilterChip`. Modulfarbe Einkauf ist Mandarine (seit 03.12.2026).
 Vorschläge: `ALL_SUGGESTIONS` blendet Einzahl-Doppelte aus (`SUGGEST_HIDE` in `lib/data/items.js`), die bleiben aber in
-`CATEGORY_MAP`; Reihenfolge der Kategorien: `CATEGORY_ORDER` (auch Schritt 3 im Anlege-Wizard gruppiert danach). Der globale Plus-Knopf ist dort ausgeblendet
+`CATEGORY_MAP`; Reihenfolge der Kategorien: `CATEGORY_ORDER` (auch Schritt 3 im Anlege-Wizard gruppiert danach).
+Doppelte Artikel: `isOnList()` (`lib/data/items.js`) zeigt beim Tippen in der Liste und im Wizard den Hinweis `DupHint` "Steht schon auf der Liste" (und in der Vorschlagszeile "schon auf der Liste"); nur Hinweis, Hinzufügen bleibt erlaubt. Der globale Plus-Knopf ist dort ausgeblendet
 (`data-sho-items` am `<html>`, gesetzt von `ShoppingModule`). Einheiten "Zehe"/"Scheibe" gibt es auch in der
 Einkaufsliste (`UNIT_OPTIONS`).
 "Alle Listen" (`ListView.jsx`, Klassen `.sho-lseg`/`.sho-lrow*`/`.sho-lsheet*` in `design-v2.css`): oben `FocusCard` (Liste "Im Einkauf",

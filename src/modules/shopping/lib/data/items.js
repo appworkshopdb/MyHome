@@ -131,6 +131,13 @@ export function getCategory(name) {
   return found ? found[1] : 'Sonstiges';
 }
 
+// Steht ein Artikel mit diesem Namen (Groß-/Kleinschreibung egal) schon in der Liste?
+// `items`: Liste von Objekten mit `name`. Dient nur als Hinweis beim Eingeben, nichts wird blockiert.
+export function isOnList(items, name) {
+  const n = (name || '').trim().toLowerCase();
+  return n.length > 0 && items.some((i) => (i.name || '').trim().toLowerCase() === n);
+}
+
 export const STORE_NAMES = [
   'Aldi Nord','Aldi Süd','Lidl','Penny','Netto Marken-Discount','Netto (Edeka)','Norma',
   'REWE','Edeka','Tegut','Hit','Kaufland','Globus',

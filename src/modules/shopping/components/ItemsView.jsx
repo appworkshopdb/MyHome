@@ -6,11 +6,12 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   loadItems, saveItem, toggleItemDone, deleteItem, resetAllItems,
 } from '../lib/shoData.js';
-import { ALL_SUGGESTIONS, CATEGORY_ORDER, STORE_NAMES, UNIT_OPTIONS, getCategory } from '../lib/data/items.js';
+import { ALL_SUGGESTIONS, CATEGORY_ORDER, STORE_NAMES, UNIT_OPTIONS, getCategory, isOnList } from '../lib/data/items.js';
 import { takeFreshItems } from '../../../core/lib/shoppingHandoff.js';
 import { fb } from '../../../core/lib/feedback';
 import { useUi } from '../../../core/lib/UiContext';
 import CompleteListSheet from './CompleteListSheet.jsx';
+import DupHint from './DupHint.jsx';
 import Icon from '../../../core/components/Icon.jsx';
 import SwipeRow from '../../../core/components/SwipeRow.jsx';
 import { SkeletonList, Button, ErrorState, EmptyState, FilterChip } from '../../../core/components/ui';
@@ -295,7 +296,7 @@ export default function ItemsView({ list, onBack }) {
               onMouseDown={(e) => { e.preventDefault(); handleAdd(s); }}
             >
               {s}
-              <span className="sho-suggestion-cat">{getCategory(s)}</span>
+              <span className="sho-suggestion-cat">{isOnList(items, s) ? 'schon auf der Liste' : getCategory(s)}</span>
             </button>
           ))}
         </div>
@@ -341,6 +342,7 @@ export default function ItemsView({ list, onBack }) {
           </select>
         </div>
 
+        {isOnList(items, input) && <DupHint />}
         <div className="sho-input-row">
           <input
             ref={inputRef}

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { saveItem, saveList, loadItems, loadTemplates, deleteList } from '../lib/shoData';
 import { STORES, DAY_PARTS } from '../lib/data/stores';
-import { ALL_SUGGESTIONS, CATEGORY_ORDER, UNIT_OPTIONS, getCategory } from '../lib/data/items';
+import { ALL_SUGGESTIONS, CATEGORY_ORDER, UNIT_OPTIONS, getCategory, isOnList } from '../lib/data/items';
 import { notifyShoppingChanged } from '../../../core/lib/shoppingHandoff';
+import DupHint from './DupHint';
 import SheetShell from '../../../core/components/SheetShell';
 import { IconEdit, IconTrash } from '../../../core/components/Icons';
 import { DateButton, IconDropdown, WizardFoot, WizardFrame, missingHint } from '../../../core/components/wizard/WizardKit';
@@ -186,7 +187,7 @@ export default function ShoppingQuickSheet({ onClose, onSaved }) {
                 <div className="wz-sug">
                   {suggestions.map((s) => (
                     <button key={s} type="button" onMouseDown={(e) => { e.preventDefault(); addItem(s); }}>
-                      {s}<small>{getCategory(s)}</small>
+                      {s}<small>{isOnList(items, s) ? 'schon auf der Liste' : getCategory(s)}</small>
                     </button>
                   ))}
                 </div>
@@ -203,6 +204,7 @@ export default function ShoppingQuickSheet({ onClose, onSaved }) {
                   {Object.values(STORE_GROUPS).flat().filter((n) => n !== storeName).map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
               </div>
+              {isOnList(items, input) && <DupHint />}
               <div className="r2">
                 <input
                   className="wz-input"
