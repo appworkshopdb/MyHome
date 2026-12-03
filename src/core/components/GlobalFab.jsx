@@ -10,6 +10,7 @@ const FAB_SHEETS = {
   habits:   'habits.quick',
   sport:    'sport.quick',
   shopping: 'shopping.quick',
+  vehicles: 'vehicles.quick',
 };
 
 // Globaler FAB — rendert sich je nach aktivem Modul anders.

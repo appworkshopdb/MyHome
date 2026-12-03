@@ -192,6 +192,9 @@
   --mod-shop-tint:  #FBE2CC; --mod-shop-ink:  #55290A; --mod-shop-ac:  #B85509; --mod-shop-on:  #FFFFFF; --mod-shop-deep:  #9A4606;
   --mod-shop-hero:  linear-gradient(150deg, #C25F12 0%, #9A4606 100%); --mod-shop-hero-ink: #FFFFFF; --mod-shop-pill: #9A4606;
 
+  --mod-car-tint:   #D9EEF1; --mod-car-ink:   #12404A; --mod-car-ac:   #2F8A99; --mod-car-on:   #FFFFFF; --mod-car-deep:   #1F6F7D;
+  --mod-car-hero:   linear-gradient(150deg, #2A7F8E 0%, #17525E 100%); --mod-car-hero-ink: #FFFFFF; --mod-car-pill: #17525E;
+
   --mod-n-tint:     #EADFCF; --mod-n-ink:     #3E3A36; --mod-n-ac:     #6B5F52; --mod-n-on:     #FFFFFF; --mod-n-deep:     #6B5F52;
 
   /* Auswahlfarben für eigene Kalendereinträge (calendar_events.color speichert den Namen, z. B. "green") */
@@ -249,7 +252,7 @@
 
 /* ── Modul-Kontext ───────────────────────────────────────────
    App.jsx setzt data-module auf <html>, solange ein Modul offen ist
-   (finance | nutrition | sport | habits | shopping). Der Hub und die
+   (finance | nutrition | sport | habits | shopping | vehicles). Der Hub und die
    Core-Seiten haben das Attribut nicht und bleiben bei Navy.
    Im Modul wird die Aktionsfarbe zur Familienfarbe (deep = AA auf hellem
    Grund); Nav-Pille und Plus-Knopf nutzen die kräftigere Akzentfarbe.
@@ -259,6 +262,7 @@
 :root[data-module="sport"]     { --m-tint: var(--mod-sport-tint); --m-ink: var(--mod-sport-ink); --m-ac: var(--mod-sport-ac); --m-on: var(--mod-sport-on); --m-deep: var(--mod-sport-deep); --m-hero: var(--mod-sport-hero); --m-hero-ink: var(--mod-sport-hero-ink); --m-pill: var(--mod-sport-pill); }
 :root[data-module="habits"]    { --m-tint: var(--mod-hab-tint);   --m-ink: var(--mod-hab-ink);   --m-ac: var(--mod-hab-ac);   --m-on: var(--mod-hab-on);   --m-deep: var(--mod-hab-deep);   --m-hero: var(--mod-hab-hero);   --m-hero-ink: var(--mod-hab-hero-ink);   --m-pill: var(--mod-hab-pill); }
 :root[data-module="shopping"]  { --m-tint: var(--mod-shop-tint);  --m-ink: var(--mod-shop-ink);  --m-ac: var(--mod-shop-ac);  --m-on: var(--mod-shop-on);  --m-deep: var(--mod-shop-deep);  --m-hero: var(--mod-shop-hero);  --m-hero-ink: var(--mod-shop-hero-ink);  --m-pill: var(--mod-shop-pill); }
+:root[data-module="vehicles"]  { --m-tint: var(--mod-car-tint);  --m-ink: var(--mod-car-ink);  --m-ac: var(--mod-car-ac);  --m-on: var(--mod-car-on);  --m-deep: var(--mod-car-deep);  --m-hero: var(--mod-car-hero);  --m-hero-ink: var(--mod-car-hero-ink);  --m-pill: var(--mod-car-pill); }
 :root[data-module] {
   --action-primary:     var(--m-deep);
   --action-hover:       var(--m-deep);
@@ -276,6 +280,7 @@
 .tone-sport { --t-tint: var(--mod-sport-tint); --t-ink: var(--mod-sport-ink); --t-ac: var(--mod-sport-ac); --t-on: var(--mod-sport-on); --t-deep: var(--mod-sport-deep); --t-hero: var(--mod-sport-hero); --t-hero-ink: var(--mod-sport-hero-ink); --t-pill: var(--mod-sport-pill); }
 .tone-hab   { --t-tint: var(--mod-hab-tint);   --t-ink: var(--mod-hab-ink);   --t-ac: var(--mod-hab-ac);   --t-on: var(--mod-hab-on);   --t-deep: var(--mod-hab-deep);   --t-hero: var(--mod-hab-hero);   --t-hero-ink: var(--mod-hab-hero-ink);   --t-pill: var(--mod-hab-pill); }
 .tone-shop  { --t-tint: var(--mod-shop-tint);  --t-ink: var(--mod-shop-ink);  --t-ac: var(--mod-shop-ac);  --t-on: var(--mod-shop-on);  --t-deep: var(--mod-shop-deep);  --t-hero: var(--mod-shop-hero);  --t-hero-ink: var(--mod-shop-hero-ink);  --t-pill: var(--mod-shop-pill); }
+.tone-car  { --t-tint: var(--mod-car-tint);  --t-ink: var(--mod-car-ink);  --t-ac: var(--mod-car-ac);  --t-on: var(--mod-car-on);  --t-deep: var(--mod-car-deep);  --t-hero: var(--mod-car-hero);  --t-hero-ink: var(--mod-car-hero-ink);  --t-pill: var(--mod-car-pill); }
 .tone-n     { --t-tint: var(--mod-n-tint);     --t-ink: var(--mod-n-ink);     --t-ac: var(--mod-n-ac);     --t-on: var(--mod-n-on);     --t-deep: var(--mod-n-deep); }
 
 /* ── Reset & Basis ───────────────────────────────────────────*/

@@ -936,7 +936,8 @@ body::before {
    Kopf-Karte wie der Tagesplan, Kategorien als Karten, Menge als Chip, schwebende
    Eingabeleiste. Löschen nur noch im Bearbeiten-Modus. Den globalen Plus-Knopf blendet
    ShoppingModule über data-sho-items am <html> aus (die Leiste hat ein eigenes Plus). */
-html[data-sho-items] .global-fab { display: none; }
+html[data-sho-items] .global-fab,
+html[data-veh-detail] .global-fab { display: none; }
 
 .sho-items-wrap { padding-bottom: calc(var(--nav-height) + 150px + env(safe-area-inset-bottom)); }
 

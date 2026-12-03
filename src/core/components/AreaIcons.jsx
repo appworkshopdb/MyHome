@@ -5,7 +5,7 @@
 // ModuleIcons — hier stehen nur die zusätzlichen Bereichs-Symbole.
 import { ModuleIcon } from './ModuleIcons';
 
-const MODULE_IDS = ['hub', 'habits', 'finance', 'sport', 'nutrition', 'shopping'];
+const MODULE_IDS = ['hub', 'habits', 'finance', 'sport', 'nutrition', 'shopping', 'vehicles'];
 const stroke = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' };
 
 export default function AreaIcon({ id, size = 15, strokeWidth = 1.9 }) {

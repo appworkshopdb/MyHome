@@ -3,7 +3,7 @@
 // damit Touren, Wizard und Nav dieselben Zeichnungen zeigen. Strichzeichnung,
 // Farbe über currentColor.
 //
-// id: hub | habits | finance | sport | nutrition | shopping
+// id: hub | habits | finance | sport | nutrition | shopping | vehicles
 
 import Icon from './Icon';
 
@@ -52,6 +52,14 @@ export function ModuleIcon({ id, size = 19, strokeWidth = 1.8 }) {
           <circle cx="9" cy="21" r="1" />
           <circle cx="20" cy="21" r="1" />
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+        </svg>
+      );
+    case 'vehicles':
+      return (
+        <svg {...common}>
+          <path d="M4 15v-3.5L6 7.5A2 2 0 0 1 7.8 6.4h8.4A2 2 0 0 1 18 7.5l2 4V15" />
+          <path d="M3 15h18v3h-3v-1.5H6V18H3z" />
+          <path d="M7.5 12h.01M16.5 12h.01" />
         </svg>
       );
     default: // hub

@@ -77,6 +77,8 @@
 
   --mod-shop-tint:  #3C2814; --mod-shop-ink:  #FBE3CC; --mod-shop-ac:  #F0A05A; --mod-shop-on:  #2E1500; --mod-shop-deep:  #F0A05A;
   --mod-shop-hero:  linear-gradient(150deg, #8A4A12 0%, #5E3009 100%); --mod-shop-hero-ink: #FFE9D2; --mod-shop-pill: #5E3009;
+  --mod-car-tint:   #14323A; --mod-car-ink:   #CDEEF3; --mod-car-ac:   #6FCFD9; --mod-car-on:   #08262C; --mod-car-deep:   #6FCFD9;
+  --mod-car-hero:   linear-gradient(150deg, #1F5F6B 0%, #143F48 100%); --mod-car-hero-ink: #E6F8FA; --mod-car-pill: #143F48;
 
   --mod-n-tint:     #2C2823; --mod-n-ink:     #E9E1D6; --mod-n-ac:     #B9AB9A; --mod-n-on:     #1A1714; --mod-n-deep:     #B9AB9A;
 

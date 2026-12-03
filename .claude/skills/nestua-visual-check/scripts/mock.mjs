@@ -63,7 +63,31 @@ const foods = [
   { id: uid(), owner_id: null, seed_id: 4, override_of: null, name: 'Linsen', category: 'erlaubt', kcal: 350, protein: 25, carbs: 50, fat: 1.5, sugar: 2, satfat: 0.2, fiber: 11, salt: 0, unit: 'g', diet: [], allergens: [], deleted_at: null },
   { id: uid(), owner_id: null, seed_id: 5, override_of: null, name: 'Käse', category: 'in_massen', kcal: 400, protein: 25, carbs: 1, fat: 33, sugar: 0, satfat: 21, fiber: 0, salt: 1.8, unit: 'g', diet: [], allergens: ['Milch'], deleted_at: null },
 ];
+const golfId = uid(); const fiatId = uid();
+const vehVehicles = [
+  { ...base, id: golfId, name: 'Golf', brand: 'VW', model: 'Golf 8', build_year: 2021, plate: 'B-AB 1234', fuel: 'Benzin', color: null, sold_at: null },
+  { ...base, id: fiatId, name: 'Fiat 500', brand: 'Fiat', model: '500', build_year: 2016, plate: 'B-CD 567', fuel: 'Benzin', color: null, sold_at: null },
+];
+const vehOdometer = [
+  { ...base, vehicle_id: golfId, read_date: D(-120), km: 44100, source: 'manuell' },
+  { ...base, vehicle_id: golfId, read_date: D(-60), km: 46000, source: 'tanken' },
+  { ...base, vehicle_id: golfId, read_date: D(-2), km: 48320, source: 'tanken' },
+  { ...base, vehicle_id: fiatId, read_date: D(-10), km: 92850, source: 'manuell' },
+];
+const vehDeadlines = [
+  { ...base, id: uid(), vehicle_id: golfId, kind: 'oel', due_date: D(-3), due_km: 50000, interval_months: 12, interval_km: 15000, last_done_date: null, note: null },
+  { ...base, id: uid(), vehicle_id: golfId, kind: 'tuev', due_date: D(120), due_km: null, interval_months: 24, interval_km: null, last_done_date: null, note: null },
+  { ...base, id: uid(), vehicle_id: golfId, kind: 'inspektion', due_date: D(250), due_km: 51500, interval_months: 12, interval_km: 15000, last_done_date: null, note: null },
+  { ...base, id: uid(), vehicle_id: fiatId, kind: 'tuev', due_date: D(150), due_km: null, interval_months: 24, interval_km: null, last_done_date: null, note: null },
+];
+const vehLogs = [
+  { ...base, id: uid(), vehicle_id: golfId, kind: 'tanken', log_date: D(-2), km: 48320, cost: 71.1, amount: 41.2, place: null, note: null, payment: 'Bank', fin_entry_id: null },
+  { ...base, id: uid(), vehicle_id: golfId, kind: 'reifen', log_date: D(-14), km: 47900, cost: 89, amount: null, place: 'Reifen Müller', note: 'Räder aus dem Keller', payment: 'Bar', fin_entry_id: null },
+  { ...base, id: uid(), vehicle_id: golfId, kind: 'tanken', log_date: D(-60), km: 46000, cost: 68.5, amount: 39.0, place: null, note: null, payment: 'Bank', fin_entry_id: null },
+  { ...base, id: uid(), vehicle_id: golfId, kind: 'inspektion', log_date: D(-90), km: 45120, cost: 412, amount: null, place: 'Autohaus Nord', note: 'Bremsbeläge in 10.000 km prüfen', payment: 'Bank', fin_entry_id: null },
+];
 const TABLES = {
+  veh_vehicles: vehVehicles, veh_odometer: vehOdometer, veh_deadlines: vehDeadlines, veh_logs: vehLogs,
   body_profile: [{ ...base, display_name: 'Ben', onboarding_completed_at: '2026-09-01T09:00:00Z', tutorials_done: ['hub','finance','nutrition','sport','habits','shopping'], analytics_consent: false, analytics_consent_at: '2026-09-01T09:00:00Z', analytics_consent_version: 1, gender: 'm', age: 30, height: 180, weight: 78.4, activity: 'moderat', goal: 'muskel', training_focus: null, sports: [], avatar_url: null }],
   gamification_status: [{ ...base, points_total: 540, current_streak: 12, longest_streak: 20, last_active_date: D(-1), bird_species: 'robin' }],
   nut_profile: [{ ...base, diet: 'alles', allergies: [] }],
@@ -75,7 +99,7 @@ const TABLES = {
     { ...base, id: uid(), name: 'Fitnessstudio', amount: 29.9, duration: '12 Monate', start_date: '2026-01-01', end_date: '2026-11-30', is_monthly: true, payment: 'Bank', cancellation: null },
     { ...base, id: uid(), name: 'Handyvertrag', amount: 19.9, duration: '24 Monate', start_date: '2025-02-01', end_date: '2027-01-31', is_monthly: true, payment: 'Bank', cancellation: null },
   ],
-  fin_fixtemplates: [], fin_report_prefs: [],
+  fin_fixtemplates: [{ ...base, id: uid(), category: 'fixkosten', name: 'Kfz-Versicherung · Golf', payment: 'Bank', amount: 192, interval: 'quarterly', quarterly: true, start_month: 4, start_year: 2021, start_date: '2021-04-01', is_open: true, end_date: null, vehicle_id: golfId, vehicle_kind: 'versicherung' }], fin_report_prefs: [],
   hab_habits: habits, hab_entries: habEntries,
   todos, spo_workouts: workouts, spo_units: [], spo_plans: [{ ...base, id: uid(), name: 'Push', description: null }, { ...base, id: uid(), name: 'Pull', description: null }, { ...base, id: uid(), name: 'Beine', description: null }], spo_plan_items: [],
   body_weight_logs: [{ ...base, id: uid(), weight: 78.4, logged_on: D(-1) }, { ...base, id: uid(), weight: 79.0, logged_on: D(-8) }, { ...base, id: uid(), weight: 77.9, logged_on: D(-15) }, { ...base, id: uid(), weight: 78.6, logged_on: D(-22) }],

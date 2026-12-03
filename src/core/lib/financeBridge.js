@@ -68,3 +68,55 @@ export async function voidShoppingExpense(finEntryId) {
   if (!finEntryId) return;
   await deleteEntry(finEntryId);
 }
+
+// ---------------------------------------------------------------------
+// Fahrzeuge (modules/vehicles): Ausgaben und Fixkosten
+// ---------------------------------------------------------------------
+
+/**
+ * Bucht eine Fahrzeug-Ausgabe (Tanken/Laden, Werkstatt) als "Variable Kosten".
+ * Zahlungsart wie in Finanzen: Bar gilt sofort als bezahlt, sonst offen.
+ * @returns {Promise<object>} die erzeugte fin_entries-Zeile (inkl. id)
+ */
+export async function createVehicleExpense({ name, amount, payment, note, date }) {
+  const owner_id = getOwnerIdFromToken();
+  const session   = { user: { id: owner_id } };
+  const d = date instanceof Date ? date : new Date();
+  return saveEntry(session, {
+    category: 'variable_kosten',
+    name,
+    payment,
+    payments: [{ method: payment, amount }], // saveEntry() setzt Bar/Sparschwein/Gutschein sofort auf bezahlt
+    amount,
+    paid: false,
+    year:  d.getFullYear(),
+    month: d.getMonth() + 1,
+    note:  note || null,
+  });
+}
+
+export async function voidVehicleExpense(finEntryId) {
+  if (!finEntryId) return;
+  await deleteEntry(finEntryId);
+}
+
+// Fixposten (Versicherung/Kfz-Steuer) eines Fahrzeugs: Speichern, Buchen und Löschen
+// erledigt das Finanzmodul (Vorlage, Intervall, Beginn/Ende, Monats-Posten). Es meldet
+// sich dafür hier an (modules/finance/bridge.js), core/ importiert nie aus modules/.
+let templateApi = null;
+export function registerFixTemplateApi(api) { templateApi = api; }
+
+function requireTemplateApi() {
+  if (!templateApi) throw new Error('Finanzen ist noch nicht geladen. Bitte kurz warten und erneut versuchen.');
+  return templateApi;
+}
+
+export async function saveVehicleFixTemplate(tpl) {
+  const session = { user: { id: getOwnerIdFromToken() } };
+  return requireTemplateApi().save(session, tpl);
+}
+
+export async function deleteVehicleFixTemplate(id) {
+  const session = { user: { id: getOwnerIdFromToken() } };
+  return requireTemplateApi().remove(session, id);
+}

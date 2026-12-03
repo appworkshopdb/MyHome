@@ -167,6 +167,7 @@ Diese Abschnitte stehen nicht mehr hier, damit jede Sitzung schnell startet. **V
 | Design und Hub | `docs/module/design-hub.md` | Farbfamilien, design-v2, Hub-Aufbau, Sport-Auswertung |
 | Sport | `docs/module/sport.md` | aktiver Trainingsplan (Dauerplan) |
 | Gewohnheiten | `docs/module/gewohnheiten.md` | zentraler Katalog, Kategorien, Ziele |
+| Fahrzeuge | `docs/module/fahrzeuge.md` | Fristen, Logbuch, Kosten, Anbindung an Finanzen (Migration `vehicles_migration.sql`) |
 
 ## Skills (`.claude/skills/`)
 

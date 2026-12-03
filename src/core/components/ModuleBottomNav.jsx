@@ -1,5 +1,5 @@
 // src/core/components/ModuleBottomNav.jsx
-// Schwebende Bottom-Nav — eine Leiste, sechs Punkte.
+// Schwebende Bottom-Nav — eine Leiste, sieben Punkte.
 // Schritt 3 des Umbaus (UMBAU.md / NAVIGATION.md).
 //
 // Reihenfolge: Hub · Gewohnheiten · Finanzen · Sport · Ernährung · Einkauf
@@ -20,6 +20,7 @@ const IcoFinance   = () => <ModuleIcon id="finance" size={19} />;
 const IcoSport     = () => <ModuleIcon id="sport" size={19} />;
 const IcoNutrition = () => <ModuleIcon id="nutrition" size={19} />;
 const IcoShopping  = () => <ModuleIcon id="shopping" size={19} />;
+const IcoVehicles  = () => <ModuleIcon id="vehicles" size={19} />;
 
 // ── Nav-Items ─────────────────────────────────────────────────────────
 const ITEMS = [
@@ -29,6 +30,7 @@ const ITEMS = [
   { key: 'sport',     label: 'Sport',        Icon: IcoSport    },
   { key: 'nutrition', label: 'Ernährung',    Icon: IcoNutrition},
   { key: 'shopping',  label: 'Einkauf',      Icon: IcoShopping },
+  { key: 'vehicles',  label: 'Fahrzeuge',    Icon: IcoVehicles },
 ];
 
 export default function ModuleBottomNav({ active, onChange }) {

@@ -7,6 +7,8 @@ import Money from './components/Money';
 import { getSupabase } from './lib/supabaseClient';
 import { getTodos, toggleTodo, deleteTodo } from './lib/todoData';
 import { getCalendarEvents, setEventDone } from './lib/calendarData';
+import { loadGarage } from './lib/vehiclesData';
+import { garageSummary, DEADLINE_KINDS } from './lib/vehiclesLogic';
 import { getGoogleCalendars } from './lib/googleCalendar';
 import { GOOGLE_FALLBACK_COLOR } from './lib/calendarUtils';
 import { buildDayPlan, setWorkoutDone, setEntryPaid } from './lib/dayPlan';
@@ -221,6 +223,18 @@ export default function Hub({ onOpenModule, hasWarnings }) {
       .then((list) => setCalColors(Object.fromEntries(list.map((c) => [c.google_calendar_id, c.color || GOOGLE_FALLBACK_COLOR]))))
       .catch(() => {}); // ohne Liste bekommen die Termine die Ersatzfarbe
   }, [bereich]);
+
+  // Fahrzeug-Kachel: schlechteste Frist (fehlertolerant, ohne Tabellen bleibt die Kachel beim Anlegen-Text)
+  const [garage, setGarage] = useState(null);
+  useEffect(() => {
+    if (bereich !== null) return;
+    loadGarage().then(setGarage).catch(() => setGarage(null));
+  }, [bereich]);
+  const vehSummary = garage && garage.vehicles.length > 0 ? garageSummary(garage.vehicles, garage.deadlines, garage.odometer) : null;
+  const vehValue = !vehSummary ? 'Fahrzeug anlegen'
+    : vehSummary.overdue > 0 ? `${vehSummary.overdue} überfällig`
+    : vehSummary.next ? `${DEADLINE_KINDS[vehSummary.next.deadline.kind].label} ${vehSummary.next.st.short}`
+    : 'Alles in Ordnung';
 
   // Termin im Tagesplan abhaken (Spalte calendar_events.done), optimistisch.
   async function handleToggleEvent(ev) {
@@ -754,6 +768,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
               <AreaList variant="tiles">
                 <AreaRow label="Kalender" icon="calendar" value="Alle Termine ansehen" onPress={() => setBereich('kalender')} />
                 <AreaRow label="Statistiken" icon="chart" value="Wochen- und Monatsüberblick" onPress={() => onOpenModule('statistiken')} />
+                <AreaRow label="Fahrzeuge" icon="vehicles" family="car" value={vehValue} tone={vehSummary?.overdue > 0 ? 'critical' : vehSummary?.soon > 0 ? 'caution' : 'neutral'} onPress={() => onOpenModule('vehicles')} />
               </AreaList>
             </section>
           </>

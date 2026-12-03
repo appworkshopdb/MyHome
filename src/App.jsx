@@ -42,6 +42,9 @@ import EntrySheet from './modules/finance/components/EntrySheet';
 import './modules/habits/sheets';
 import './modules/sport/sheets';
 import './modules/shopping/sheets';
+import './modules/vehicles/sheets.jsx';
+// Fixposten-Brücke für Fahrzeuge (Versicherung/Steuer → Fixkosten in Finanzen)
+import './modules/finance/bridge';
 import ModuleBottomNav from './core/components/ModuleBottomNav';
 import GlobalFab from './core/components/GlobalFab';
 import { PageSkeleton } from './core/components/ui';
@@ -64,11 +67,12 @@ const NutritionModule = lazy(() => import('./modules/nutrition/NutritionModule')
 const SportModule     = lazy(() => import('./modules/sport/SportModule'));
 const HabitsModule    = lazy(() => import('./modules/habits/HabitsModule'));
 const ShoppingModule  = lazy(() => import('./modules/shopping/ShoppingModule'));
+const VehiclesModule  = lazy(() => import('./modules/vehicles/VehiclesModule'));
 // Übersicht aller Bausteine (#/bausteine), nur im Entwicklungsserver; im Build fällt sie weg.
 const Bausteine = import.meta.env.DEV ? lazy(() => import('./core/Bausteine')) : null;
 
 // Module mit eigener Farbfamilie (siehe base.css, "Modul-Kontext")
-const MODULE_IDS = ['finance', 'nutrition', 'sport', 'habits', 'shopping'];
+const MODULE_IDS = ['finance', 'nutrition', 'sport', 'habits', 'shopping', 'vehicles'];
 
 const MODULE_COMPONENTS = {
   finance:   FinanceModule,
@@ -76,6 +80,7 @@ const MODULE_COMPONENTS = {
   sport:     SportModule,
   habits:    HabitsModule,
   shopping:  ShoppingModule,
+  vehicles:  VehiclesModule,
 };
 
 // Eigene Komponente (statt Hook in App): der Store lädt beim ersten Mount und

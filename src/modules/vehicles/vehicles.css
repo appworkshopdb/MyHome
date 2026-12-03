@@ -1,0 +1,115 @@
+/* =============================================================
+   Fahrzeuge — vehicles.css
+   Nur Tokens aus base.css/themes.css/design/tokens.css. Modulfarbe über --m-* (data-module="vehicles").
+   ============================================================= */
+
+.veh-content { padding-bottom: 96px; }
+.veh-error { margin-bottom: var(--sp-4); }
+.veh-hint { font-size: var(--fs-meta); font-weight: var(--fw-meta); color: var(--text-muted); margin: var(--sp-3) var(--sp-1); line-height: var(--lh-meta); }
+.veh-sub { font-size: var(--fs-meta); font-weight: var(--fw-caption); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin: var(--sp-5) var(--sp-1) var(--sp-2); }
+.veh-link { align-self: center; background: none; border: 0; color: var(--m-deep); font: inherit; font-weight: var(--fw-small); padding: var(--sp-2); min-height: var(--hit-min); cursor: pointer; }
+
+/* Kennzeichen */
+.veh-plate { display: inline-block; border: 1.5px solid currentColor; border-radius: var(--rad-sm); padding: 1px 8px; font-size: var(--fs-meta); font-weight: var(--fw-caption); letter-spacing: 0.06em; flex: none; }
+
+/* Pillen und Chips */
+.veh-pill { display: inline-block; border-radius: var(--rad-pill); padding: 2px 10px; font-size: var(--fs-caption); font-weight: var(--fw-caption); background: var(--surface-sunken); color: var(--text-muted); white-space: nowrap; flex: none; }
+.veh-pill.o { background: var(--status-ok-bg, var(--m-tint)); color: var(--status-ok, var(--m-deep)); }
+.veh-pill.w { background: var(--warning-light); color: var(--warning); }
+.veh-pill.r { background: var(--danger-light); color: var(--danger); }
+.veh-chip { display: inline-block; border-radius: var(--rad-pill); padding: 2px 10px; font-size: var(--fs-caption); font-weight: var(--fw-caption); background: var(--m-tint); color: var(--m-ink); }
+.veh-row-wrap { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+
+/* Balken */
+.veh-bar { display: block; height: 6px; border-radius: var(--rad-pill); background: var(--m-tint); overflow: hidden; margin-top: var(--sp-2); }
+.veh-bar i { display: block; height: 100%; border-radius: var(--rad-pill); background: var(--m-ac); }
+.veh-bar i.w { background: var(--warning); }
+.veh-bar i.r { background: var(--danger); }
+.veh-bar i.o { background: var(--m-ac); }
+
+/* Garage: Fahrzeugkarten */
+.veh-garage { display: flex; flex-direction: column; gap: var(--sp-4); }
+.veh-card { display: block; width: 100%; padding: 0; text-align: left; font: inherit; color: var(--text-primary); background: var(--surface-raised); border: 0; border-radius: var(--r-tile); box-shadow: var(--sh-sm); overflow: hidden; cursor: pointer; }
+.veh-card-art { display: grid; place-items: center; height: 104px; background: var(--m-hero); color: var(--m-hero-ink); }
+.veh-card-body { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); }
+.veh-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-3); }
+.veh-card-top > span:first-child { display: flex; flex-direction: column; min-width: 0; }
+.veh-card-name { font-size: var(--fs-title); font-weight: var(--fw-title); line-height: var(--lh-title); }
+.veh-card-top small { font-size: var(--fs-meta); font-weight: var(--fw-meta); color: var(--text-muted); }
+.veh-next { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--sp-3); font-size: var(--fs-meta); }
+.veh-next b { font-weight: var(--fw-small); }
+.veh-next .veh-bar { margin-top: 0; }
+.veh-next small { color: var(--text-muted); font-weight: var(--fw-meta); }
+.veh-add { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--hit-min); padding: var(--sp-3) var(--sp-4); font: inherit; font-weight: var(--fw-small); color: var(--m-deep); background: none; border: 1.5px dashed var(--border-strong); border-radius: var(--r-tile); cursor: pointer; }
+.veh-add.inner { margin-top: var(--sp-2); border-radius: var(--r-xl); }
+
+/* Tabs im Fahrzeug */
+.veh-tabs { display: flex; gap: var(--sp-1); padding: var(--sp-1); background: var(--surface-raised); border-radius: var(--rad-pill); box-shadow: var(--sh-sm); margin-bottom: var(--sp-4); }
+.veh-tabs button { flex: 1; min-height: 40px; border: 0; border-radius: var(--rad-pill); background: none; font: inherit; font-size: var(--fs-small); font-weight: var(--fw-title); color: var(--text-muted); cursor: pointer; }
+.veh-tabs button.on { background: var(--m-ac); color: var(--m-on); }
+
+/* Kopfkarte */
+.veh-hero { background: var(--m-hero); color: var(--m-hero-ink); border-radius: var(--r-hero); padding: var(--sp-5) var(--sp-4) var(--sp-4); box-shadow: var(--sh-md); }
+.veh-hero-top { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
+.veh-eb { font-size: var(--fs-caption); font-weight: var(--fw-caption); letter-spacing: 0.09em; text-transform: uppercase; opacity: 0.85; }
+.veh-eb.on-light { color: var(--text-muted); opacity: 1; }
+.veh-big { font-size: var(--fs-display); font-weight: var(--fw-display); line-height: var(--lh-display); letter-spacing: -0.03em; margin-top: var(--sp-1); font-variant-numeric: tabular-nums; }
+.veh-big.on-light { color: var(--text-primary); font-size: var(--fs-number); }
+.veh-meta { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-meta); font-weight: var(--fw-meta); margin-top: var(--sp-2); opacity: 0.92; }
+.veh-meta.on-light { color: var(--text-muted); opacity: 1; }
+.veh-hero-acts { display: flex; gap: var(--sp-3); margin-top: var(--sp-4); }
+.veh-act { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); flex: 1; min-height: var(--hit-min); padding: 0 var(--sp-4); border: 0; border-radius: var(--rad-pill); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-title); cursor: pointer; background: color-mix(in srgb, var(--m-hero-ink) 22%, transparent); color: var(--m-hero-ink); }
+.veh-act.primary { flex: 1.6; background: var(--m-hero-ink); color: var(--m-pill); }
+
+/* Kacheln */
+.veh-list { display: flex; flex-direction: column; gap: var(--sp-3); }
+.veh-tile { display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3); text-align: left; font: inherit; color: var(--text-primary); background: var(--surface-raised); border: 0; border-radius: var(--r-tile); box-shadow: var(--sh-sm); cursor: pointer; }
+.veh-tile--log { cursor: default; }
+.veh-tile--in { background: var(--surface-sunken); box-shadow: none; }
+.veh-tile--empty { background: transparent; border: 1.5px dashed var(--border-strong); box-shadow: none; }
+.veh-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--m-tint); color: var(--m-deep); flex: none; }
+.veh-tile-body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.veh-tile-body b { font-size: var(--fs-body); font-weight: var(--fw-title); line-height: var(--lh-small); }
+.veh-tile-body small { font-size: var(--fs-meta); font-weight: var(--fw-meta); color: var(--text-muted); }
+.veh-plus { color: var(--m-deep); display: grid; place-items: center; }
+.veh-amt { font-size: var(--fs-body); font-weight: var(--fw-number); font-variant-numeric: tabular-nums; flex: none; }
+
+/* Logbuch: Löschen */
+.veh-logwrap { display: flex; align-items: center; gap: var(--sp-2); }
+.veh-logwrap .veh-tile { flex: 1; min-width: 0; }
+.veh-del { flex: none; display: grid; place-items: center; width: var(--hit-min); height: var(--hit-min); border: 0; background: none; color: var(--text-muted); cursor: pointer; border-radius: 50%; }
+
+/* Kosten */
+.veh-card2 { background: var(--surface-raised); border-radius: var(--r-tile); box-shadow: var(--sh-sm); padding: var(--sp-4); margin-bottom: var(--sp-4); }
+.veh-card2 .veh-list { margin-top: var(--sp-3); }
+.veh-dist { display: flex; height: 12px; border-radius: var(--rad-pill); overflow: hidden; margin-top: var(--sp-4); background: var(--surface-sunken); }
+.veh-dist i { display: block; height: 100%; }
+.veh-dist .a, .veh-leg .a { background: var(--m-deep); }
+.veh-dist .b, .veh-leg .b { background: var(--m-ac); }
+.veh-dist .c, .veh-leg .c { background: var(--warning); }
+.veh-dist .d, .veh-leg .d { background: var(--border-strong); }
+.veh-leg { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-3); font-size: var(--fs-small); font-weight: var(--fw-small); }
+.veh-leg div { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.veh-leg s { width: 10px; height: 10px; border-radius: var(--rad-sm); flex: none; }
+.veh-leg b { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.veh-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-top: var(--sp-3); }
+.veh-kpis div { background: var(--surface-sunken); border-radius: var(--r-xl); padding: var(--sp-3); display: flex; flex-direction: column; }
+.veh-kpis small { font-size: var(--fs-caption); font-weight: var(--fw-caption); letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+.veh-kpis b { font-size: var(--fs-body); font-weight: var(--fw-number); }
+
+/* Eingabefenster */
+.veh-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.veh-two > div { min-width: 0; }
+.veh-calc { display: flex; align-items: center; color: var(--text-muted); }
+.veh-warn { color: var(--warning); }
+.veh-dd { position: relative; }
+.veh-dd-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; cursor: pointer; }
+.veh-dd-btn .ph { color: var(--text-muted); }
+.veh-dd-pop { margin-top: var(--sp-2); padding: var(--sp-2); background: var(--surface-raised); border: 1px solid var(--border-hairline); border-radius: var(--r-xl); box-shadow: var(--sh-md); max-height: 280px; overflow-y: auto; }
+.veh-dd-q { margin-bottom: var(--sp-2); }
+.veh-dd-opt { display: block; width: 100%; min-height: var(--hit-min); padding: 0 var(--sp-3); text-align: left; font: inherit; font-weight: var(--fw-small); color: var(--text-primary); background: none; border: 0; border-radius: var(--r-lg); cursor: pointer; }
+.veh-dd-opt.on { background: var(--m-tint); color: var(--m-ink); font-weight: var(--fw-title); }
+.veh-dd-empty { padding: var(--sp-3); font-size: var(--fs-small); color: var(--text-muted); }
+
+.veh-two > div > .wz-lbl:first-child { margin-top: var(--sp-4); }
+.veh-two { margin-top: 0; }
