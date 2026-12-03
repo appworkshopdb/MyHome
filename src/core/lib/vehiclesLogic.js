@@ -155,8 +155,11 @@ export function deadlineStatus(d, km, kmPerYear, today = todayIso()) {
 
 // Frist nach dem Erledigen: nächster Termin aus Intervall (Monate) und/oder Kilometer
 export function rollDeadline(d, doneDate, km) {
+  let nextDate = d.interval_months ? addMonthsIso(doneDate, d.interval_months) : null;
+  // TÜV/HU gilt bis Monatsende: der nächste Termin ist der letzte Tag des Monats
+  if (nextDate && d.kind === 'tuev') { const t = parseIso(nextDate); nextDate = isoOf(new Date(t.getFullYear(), t.getMonth() + 1, 0)); }
   return {
-    due_date: d.interval_months ? addMonthsIso(doneDate, d.interval_months) : null,
+    due_date: nextDate,
     due_km: d.interval_km && km != null ? km + d.interval_km : (d.interval_km ? null : d.due_km ?? null),
     last_done_date: doneDate,
   };

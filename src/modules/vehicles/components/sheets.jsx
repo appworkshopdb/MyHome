@@ -9,9 +9,9 @@ import { ChipGroup, DateButton, SegGroup, WheelPicker, WizardFoot, WizardFrame }
 import { Button } from '../../../core/components/ui';
 import { confirmDialog } from '../../../core/components/ui';
 import Icon from '../../../core/components/Icon';
-import { parseMoney } from '../../../core/lib/wizardDates';
+import { MONTHS_FULL, parseIso as parseIsoDate, parseMoney } from '../../../core/lib/wizardDates';
 import {
-  DEADLINE_KINDS, DEADLINE_ORDER, FUEL_OPTIONS, LOG_KINDS, TIRE_TYPES, fmtEur, isElectric, rollDeadline, todayIso,
+  DEADLINE_KINDS, DEADLINE_ORDER, FUEL_OPTIONS, LOG_KINDS, TIRE_TYPES, fmtEur, isElectric, isoOf, rollDeadline, todayIso,
 } from '../../../core/lib/vehiclesLogic';
 import {
   addLog, addOdometer, deleteFixCost, deleteVehicle, saveDeadline, saveFixCost, saveVehicle,
@@ -34,6 +34,30 @@ function Switch({ label, sub, on, onChange }) {
     <div className="rf-sw">
       <span className="rf-sw-t"><b>{label}</b>{sub ? <small>{sub}</small> : null}</span>
       <button type="button" role="switch" aria-checked={on} aria-label={label} className={`rf-switch${on ? ' on' : ''}`} onClick={() => onChange(!on)}><i /></button>
+    </div>
+  );
+}
+
+// Fällig im Monat (TÜV/HU: die Plakette gilt bis Monatsende, einen Tag gibt es nicht).
+// Gespeichert wird der letzte Tag des Monats; überfällig ist die Frist also erst nach dem Monat.
+function MonthSelect({ value, onChange, label }) {
+  const now = new Date();
+  const cur = value ? parseIsoDate(value) : null;
+  const month = cur ? cur.getMonth() + 1 : '';
+  const year = cur ? cur.getFullYear() : '';
+  const years = Array.from({ length: 8 }, (_, i) => now.getFullYear() - 1 + i);
+  if (year && !years.includes(year)) years.push(year);
+  const emit = (m, y) => onChange(m && y ? isoOf(new Date(Number(y), Number(m), 0)) : '');
+  return (
+    <div className="veh-two">
+      <select className="wz-input" aria-label={`${label}: Monat`} value={month} onChange={(e) => emit(e.target.value, year || now.getFullYear())}>
+        <option value="">Monat</option>
+        {MONTHS_FULL.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+      </select>
+      <select className="wz-input" aria-label={`${label}: Jahr`} value={year} onChange={(e) => emit(month, e.target.value)} disabled={!month}>
+        <option value="">Jahr</option>
+        {years.sort().map((y) => <option key={y} value={y}>{y}</option>)}
+      </select>
     </div>
   );
 }
@@ -167,7 +191,9 @@ export function VehicleWizard({ onClose, onSaved, editVehicle = null, showToast 
                 {dl[k].on && (
                   <>
                     <div className="wz-lbl">Fällig am</div>
-                    <DateButton value={dl[k].date} onChange={(date) => setDl((s) => ({ ...s, [k]: { ...s[k], date } }))} optional placeholder="Datum wählen" label={`${DEADLINE_KINDS[k].label} fällig am`} />
+                    {k === 'tuev'
+                      ? <MonthSelect value={dl[k].date} onChange={(date) => setDl((s) => ({ ...s, [k]: { ...s[k], date } }))} label="TÜV / HU fällig im" />
+                      : <DateButton value={dl[k].date} onChange={(date) => setDl((s) => ({ ...s, [k]: { ...s[k], date } }))} optional placeholder="Datum wählen" label={`${DEADLINE_KINDS[k].label} fällig am`} />}
                   </>
                 )}
               </div>
@@ -183,6 +209,7 @@ export function VehicleWizard({ onClose, onSaved, editVehicle = null, showToast 
 // ── Frist bearbeiten ────────────────────────────────────────────────────
 export function DeadlineSheet({ vehicle, kind, deadline, onClose, onSaved, onDone, showToast }) {
   const meta = DEADLINE_KINDS[kind];
+  const tuev = kind === 'tuev';
   const [date, setDate] = useState(deadline?.due_date || '');
   const [km, setKm] = useState(deadline?.due_km != null ? String(deadline.due_km) : '');
   const [months, setMonths] = useState(String(deadline?.interval_months ?? meta.months ?? ''));
@@ -191,12 +218,12 @@ export function DeadlineSheet({ vehicle, kind, deadline, onClose, onSaved, onDon
   const [busy, setBusy] = useState(false);
 
   async function save() {
-    if (!date && !km) { showToast?.('Bitte Datum oder Kilometer angeben'); return; }
+    if (!date && !km) { showToast?.(tuev ? 'Bitte den Monat wählen' : 'Bitte Datum oder Kilometer angeben'); return; }
     setBusy(true);
     try {
       await saveDeadline({
         ...(deadline ? { id: deadline.id } : {}), vehicle_id: vehicle.id, kind,
-        due_date: date || null, due_km: intOrNull(km), interval_months: intOrNull(months), interval_km: intOrNull(ikm), note: note.trim() || null,
+        due_date: date || null, due_km: tuev ? null : intOrNull(km), interval_months: intOrNull(months), interval_km: tuev ? null : intOrNull(ikm), note: note.trim() || null,
       });
       onSaved?.(); onClose();
     } catch (e) { showToast?.(e.message || 'Speichern fehlgeschlagen'); setBusy(false); }
@@ -218,18 +245,30 @@ export function DeadlineSheet({ vehicle, kind, deadline, onClose, onSaved, onDon
         )}>
         <div className="rf-form">
           {deadline && <Button onClick={() => onDone(kind, deadline)}>Als erledigt eintragen</Button>}
-          <div className="veh-two">
-            <div><div className="wz-lbl">Fällig am</div><DateButton value={date} onChange={setDate} optional placeholder="Datum" label="Fällig am" /></div>
-            <div><label className="wz-lbl" htmlFor="dl-km">oder bei km</label>
-              <input id="dl-km" className="wz-input" inputMode="numeric" value={km} onChange={(e) => setKm(e.target.value.replace(/\D/g, '').slice(0, 7))} placeholder="60000" autoComplete="off" /></div>
-          </div>
-          <div className="wz-lbl">Wiederholen</div>
-          <div className="veh-two">
-            <div><label className="rf-hint" htmlFor="dl-mon">alle … Monate</label>
-              <input id="dl-mon" className="wz-input" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="12" autoComplete="off" /></div>
-            <div><label className="rf-hint" htmlFor="dl-ikm">alle … km</label>
-              <input id="dl-ikm" className="wz-input" inputMode="numeric" value={ikm} onChange={(e) => setIkm(e.target.value.replace(/\D/g, '').slice(0, 7))} placeholder="15000" autoComplete="off" /></div>
-          </div>
+          {tuev ? (
+            <>
+              <div className="wz-lbl">Fällig im Monat</div>
+              <MonthSelect value={date} onChange={setDate} label="Fällig im" />
+              <div className="rf-hint">Die Plakette gilt bis zum Ende des Monats, ein Tag ist nicht nötig.</div>
+              <label className="wz-lbl" htmlFor="dl-mon">Wiederholen alle … Monate</label>
+              <input id="dl-mon" className="wz-input" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="24" autoComplete="off" />
+            </>
+          ) : (
+            <>
+              <div className="veh-two">
+                <div><div className="wz-lbl">Fällig am</div><DateButton value={date} onChange={setDate} optional placeholder="Datum" label="Fällig am" /></div>
+                <div><label className="wz-lbl" htmlFor="dl-km">oder bei km</label>
+                  <input id="dl-km" className="wz-input" inputMode="numeric" value={km} onChange={(e) => setKm(e.target.value.replace(/\D/g, '').slice(0, 7))} placeholder="60000" autoComplete="off" /></div>
+              </div>
+              <div className="wz-lbl">Wiederholen</div>
+              <div className="veh-two">
+                <div><label className="rf-hint" htmlFor="dl-mon">alle … Monate</label>
+                  <input id="dl-mon" className="wz-input" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="12" autoComplete="off" /></div>
+                <div><label className="rf-hint" htmlFor="dl-ikm">alle … km</label>
+                  <input id="dl-ikm" className="wz-input" inputMode="numeric" value={ikm} onChange={(e) => setIkm(e.target.value.replace(/\D/g, '').slice(0, 7))} placeholder="15000" autoComplete="off" /></div>
+              </div>
+            </>
+          )}
           <div className="rf-hint">Wenn du die Frist abhakst, entsteht die nächste automatisch.</div>
           <label className="wz-lbl" htmlFor="dl-note">Notiz <span className="opt">optional</span></label>
           <input id="dl-note" className="wz-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="z. B. Werkstatt anrufen" autoComplete="off" />
