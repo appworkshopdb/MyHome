@@ -335,7 +335,7 @@ export default function ItemsView({ list, onBack }) {
                 className="sho-suggestion-item"
                 onMouseDown={(e) => { e.preventDefault(); handleAdd(s); }}
               >
-                {s}
+                <span className="sho-suggestion-name"><Icon name={categoryIcon(getCategory(s))} size={18} />{s}</span>
                 {isOnList(items, s) ? <DupTag /> : <span className="sho-suggestion-cat">{getCategory(s)}</span>}
               </button>
             ))}

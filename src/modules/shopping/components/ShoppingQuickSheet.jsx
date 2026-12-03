@@ -199,7 +199,7 @@ export default function ShoppingQuickSheet({ onClose, onSaved }) {
                 <div className="wz-sug">
                   {suggestionRows(suggestions, items, input).map((s) => (
                     <button key={s} type="button" onMouseDown={(e) => { e.preventDefault(); addItem(s); }}>
-                      {s}{isOnList(items, s) ? <DupTag /> : <small>{getCategory(s)}</small>}
+                      <span className="wz-sug-name"><Icon name={categoryIcon(getCategory(s))} size={18} />{s}</span>{isOnList(items, s) ? <DupTag /> : <small>{getCategory(s)}</small>}
                     </button>
                   ))}
                 </div>

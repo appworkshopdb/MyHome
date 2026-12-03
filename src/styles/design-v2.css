@@ -1031,6 +1031,8 @@ html[data-sho-items] .global-fab { display: none; }
 .sho-items-wrap .sho-suggestion-item { min-height: 40px; padding: 6px 12px; font-size: var(--fs-small); border-bottom: 1px solid var(--border-hairline); }
 .sho-items-wrap .sho-suggestion-item:last-child { border-bottom: 0; }
 .sho-items-wrap .sho-suggestion-cat { font-size: var(--fs-caption); }
+.sho-suggestion-name { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.sho-suggestion-name svg { color: var(--m-deep, var(--text-muted)); flex: none; }
 
 /* ── Einkauf · "Einkauf abschließen" (CompleteListSheet) ─────────────────────
    Sheet liegt per Portal am <body>; die Familienfarbe kommt über --m-* (data-module am <html>). */
