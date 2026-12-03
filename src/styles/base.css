@@ -194,6 +194,10 @@
 
   --mod-n-tint:     #EADFCF; --mod-n-ink:     #3E3A36; --mod-n-ac:     #6B5F52; --mod-n-on:     #FFFFFF; --mod-n-deep:     #6B5F52;
 
+  /* Auswahlfarben für eigene Kalendereinträge (calendar_events.color speichert den Namen, z. B. "green") */
+  --cal-green: #35855A; --cal-blue: #3E5C8F; --cal-teal: #3A9FAD; --cal-orange: #D98A1F;
+  --cal-pink: #D9588A;  --cal-violet: #7B5FC4; --cal-red: #C5452F; --cal-grey: #7E7C86;
+
   --nav-item-active-fg:  var(--mod-n-on);
   --nav-item-idle-fg:    var(--text-muted);
   --chrome-pill-bg:      var(--surface-raised);

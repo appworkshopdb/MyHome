@@ -60,3 +60,33 @@ export async function setEventDone(id, done) {
     .eq('id', id);
   if (error) throw error;
 }
+
+// ── Eigene Einträge (source_module 'own') ──────────────────────────────────
+// Gleiche Tabelle wie die Google-Termine. `color` (Spalte, supabase/calendar_own_entries_migration.sql)
+// speichert den Namen der Auswahlfarbe. Fehlt die Spalte noch (Migration nicht eingespielt),
+// wird ohne Farbe gespeichert statt zu scheitern.
+const MISSING_COLUMN = /color|PGRST204|schema cache/i;
+
+export async function saveOwnEntry(session, entry) {
+  const { id, ...fields } = entry;
+  const payload = { ...fields, owner_id: session.user.id, source_module: 'own' };
+  const run = (body) => (id
+    ? getSupabase().from('calendar_events').update(body).eq('id', id).select().single()
+    : getSupabase().from('calendar_events').insert(body).select().single());
+  let { data, error } = await run(payload);
+  if (error && payload.color && MISSING_COLUMN.test(`${error.code ?? ''} ${error.message ?? ''}`)) {
+    const { color: _color, ...ohneFarbe } = payload;
+    ({ data, error } = await run(ohneFarbe));
+  }
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteOwnEntry(id) {
+  const { error } = await getSupabase()
+    .from('calendar_events')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', id)
+    .eq('source_module', 'own');
+  if (error) throw error;
+}

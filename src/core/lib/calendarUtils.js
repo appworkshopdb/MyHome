@@ -49,7 +49,7 @@ export const MONTH_NAMES = [
 
 // Icon je Quelle (Emoji-Platzhalter, Ersatz durch Icon-Set geplant).
 export const SOURCE_ICON = {
-  sport: '💪', shopping: '🛒', todo: '✓', finance: '€', google: '📅',
+  sport: '💪', shopping: '🛒', todo: '✓', finance: '€', google: '📅', own: '🗓',
 };
 
 // App-Kategorien (eigene Daten). Google-Termine werden über die Farbe ihres
@@ -59,8 +59,20 @@ export const APP_CATEGORIES = {
   shopping: { label: 'Einkauf',  color: 'var(--status-positive)' },
   todo:     { label: 'Aufgaben', color: 'var(--text-muted)' },
   finance:  { label: 'Finanzen', color: 'var(--status-caution)' },
+  own:      { label: 'Eigene Einträge', color: 'var(--cal-green)' },
 };
 export const GOOGLE_FALLBACK_COLOR = '#4285f4';
+
+// Farben, die man für eigene Einträge wählen kann (Token --cal-<key> in base.css/themes.css).
+export const OWN_COLORS = [
+  { key: 'green', label: 'Grün' }, { key: 'blue', label: 'Blau' }, { key: 'teal', label: 'Türkis' },
+  { key: 'orange', label: 'Orange' }, { key: 'pink', label: 'Rosa' }, { key: 'violet', label: 'Violett' },
+  { key: 'red', label: 'Rot' }, { key: 'grey', label: 'Grau' },
+];
+export const OWN_DEFAULT_COLOR = 'green';
+export function ownColorVar(key) {
+  return `var(--cal-${OWN_COLORS.some((c) => c.key === key) ? key : OWN_DEFAULT_COLOR})`;
+}
 
 // Filter-Schlüssel eines Termins: 'app:<modul>' oder 'google:<kalenderId>'.
 export function filterKey(ev) {
@@ -74,6 +86,9 @@ export function describeEvent(ev, calMap) {
   if (ev.source_module === 'google') {
     const cal = calMap[ev.google_calendar_id];
     return { isGoogle: true, color: cal?.color || GOOGLE_FALLBACK_COLOR, sourceLabel: 'Google', detail: cal?.summary ?? null };
+  }
+  if (ev.source_module === 'own') {
+    return { isGoogle: false, color: ownColorVar(ev.color), sourceLabel: 'App', detail: APP_CATEGORIES.own.label };
   }
   const cat = APP_CATEGORIES[ev.source_module];
   return { isGoogle: false, color: cat?.color ?? 'var(--text-muted)', sourceLabel: 'App', detail: cat?.label ?? ev.source_module };

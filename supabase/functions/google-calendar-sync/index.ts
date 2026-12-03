@@ -95,7 +95,7 @@ async function syncOneUser(connection: { owner_id: string; refresh_token_secret_
         owner_id: ownerId, event_date: startDate, event_time: startTime, event_date_end: endDate, event_time_end: endTime,
         source_module: 'google', source_ref_id: crypto.randomUUID(), google_event_id: item.id, google_calendar_id: calendarId,
         title: item.summary || '(Ohne Titel)', description: item.description ?? null, location: item.location ?? null,
-        status: item.status ?? null, done: false, reminder_minutes: reminderMinutes,
+        status: item.status ?? null, reminder_minutes: reminderMinutes, // done bewusst NICHT setzen: der Upsert würde sonst jedes Mal das Abhaken (Tagesplan) zurücksetzen; neue Zeilen bekommen den Spaltenstandard false
         deleted_at: item.status === 'cancelled' ? new Date().toISOString() : null,
         google_start_date: isAllDay ? startDate : null, google_start_datetime: startDateTime, google_start_timezone: item.start?.timeZone ?? null,
         google_end_date: isAllDay ? endDate : null, google_end_datetime: endDateTime, google_end_timezone: item.end?.timeZone ?? null,

@@ -212,13 +212,15 @@ export default function Hub({ onOpenModule, hasWarnings }) {
 
   // Heutige Termine separat und fehlertolerant: ein Kalenderfehler darf
   // den Hub nicht in den Fehlerzustand schicken.
+  // Beim Zurückkommen aus dem Kalender neu laden: dort können eigene Einträge entstanden sein.
   useEffect(() => {
+    if (bereich !== null) return;
     const t = habTodayStr();
     getCalendarEvents(t, t).then((m) => setEvents(m[t] ?? [])).catch(() => {});
     getGoogleCalendars()
       .then((list) => setCalColors(Object.fromEntries(list.map((c) => [c.google_calendar_id, c.color || GOOGLE_FALLBACK_COLOR]))))
       .catch(() => {}); // ohne Liste bekommen die Termine die Ersatzfarbe
-  }, []);
+  }, [bereich]);
 
   // Termin im Tagesplan abhaken (Spalte calendar_events.done), optimistisch.
   async function handleToggleEvent(ev) {

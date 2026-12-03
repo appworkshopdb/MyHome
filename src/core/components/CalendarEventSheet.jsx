@@ -6,10 +6,11 @@ function fmtDate(str) {
 }
 
 // Detailansicht eines Termins. Aufgaben: abhaken + bearbeiten (öffnet das
-// bekannte TodoSheet im Hub). Google-Termine: nur lesen.
-export default function CalendarEventSheet({ ev, calMap, onClose, onToggleTodo, onEditTodo }) {
+// bekannte TodoSheet im Hub). Google-Termine: lesen und abhaken. Eigene Einträge: zusätzlich bearbeiten und löschen.
+export default function CalendarEventSheet({ ev, calMap, onClose, onToggleTodo, onEditTodo, onToggleDone, onEditOwn, onDeleteOwn }) {
   const d = describeEvent(ev, calMap);
   const isTodo = ev.source_module === 'todo';
+  const isOwn = ev.source_module === 'own';
   const first = ev.event_date;
   const last = (ev._spanLen ?? 1) > 1 ? addDaysStr(first, ev._spanLen - 1) : first;
   const dateText = last !== first ? `${fmtDate(first)} – ${fmtDate(last)}` : fmtDate(first);
@@ -41,6 +42,15 @@ export default function CalendarEventSheet({ ev, calMap, onClose, onToggleTodo, 
               {ev.done ? 'Wieder öffnen' : 'Als erledigt markieren'}
             </button>
             <button className="calview-btn" onClick={() => onEditTodo(ev.todoId)}>Bearbeiten</button>
+          </div>
+        )}
+        {!isTodo && (
+          <div className="calview-detail-actions">
+            <button className="calview-btn primary" onClick={() => onToggleDone?.(ev)}>
+              {ev.done ? 'Wieder öffnen' : 'Als erledigt markieren'}
+            </button>
+            {isOwn && <button className="calview-btn" onClick={() => onEditOwn?.(ev)}>Bearbeiten</button>}
+            {isOwn && <button className="calview-btn" onClick={() => onDeleteOwn?.(ev)}>Löschen</button>}
           </div>
         )}
       </div>

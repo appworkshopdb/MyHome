@@ -60,6 +60,8 @@
   --data-track: var(--raw-night-800);
 
   /* ── Modulfamilien (Dunkel) — gleiche Rollen wie in base.css ── */
+  --cal-green: #6FCB8E; --cal-blue: #8FA6D6; --cal-teal: #6FCFD9; --cal-orange: #F2B94B;
+  --cal-pink: #F28CB1;  --cal-violet: #A898F0; --cal-red: #F0837C; --cal-grey: #A9B3C4;
   --mod-fin-tint:   #1E2C45; --mod-fin-ink:   #D5E3F8; --mod-fin-ac:   #8FA6D6; --mod-fin-on:   #10203A; --mod-fin-deep:   #8FA6D6;
   --mod-fin-c1: #B4C6EC; --mod-fin-c2: #6E8CC8; --mod-fin-c3: #4A5A82;
   --mod-fin-hero:   linear-gradient(150deg, #1F3A63 0%, #14233F 100%); --mod-fin-hero-ink: #FFFFFF; --mod-fin-pill: #14233F;

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { getCalendarEvents } from '../lib/calendarData';
+import { getCalendarEvents, setEventDone, deleteOwnEntry } from '../lib/calendarData';
 import {
   getGoogleCalendars, getGoogleCalendarStatus, syncGoogleCalendar,
   connectGoogleCalendar, disconnectGoogleCalendar,
@@ -13,10 +13,12 @@ import {
 import SheetShell from './SheetShell';
 import { useUi } from '../lib/UiContext';
 import CalendarEventRow from './CalendarEventRow';
+import CalendarEntryWizard from './CalendarEntryWizard';
+import { AgendaDays, WeekPlan } from './CalendarDense';
 import CalendarEventSheet from './CalendarEventSheet';
 import CalendarFilterSheet from './CalendarFilterSheet';
 import Icon from './Icon';
-import { SkeletonList } from './ui';
+import { SkeletonList, confirmDialog } from './ui';
 
 const FILTER_STORAGE_KEY = 'nestua.calendarFilter.v1';
 const AGENDA_STEP_DAYS = 30;
@@ -55,55 +57,9 @@ function Chevron({ dir }) {
   );
 }
 
-// Punkte pro Tag (Wochenstreifen): gefüllt = App, Ring = Google.
-function EventDots({ events, calMap }) {
-  const seen = new Map();
-  for (const ev of events) {
-    const k = filterKey(ev);
-    if (!seen.has(k)) seen.set(k, describeEvent(ev, calMap));
-  }
-  return [...seen.entries()].slice(0, 3).map(([k, d]) => (
-    <span
-      key={k}
-      className={`calview-dot ${d.isGoogle ? 'calview-dot--google' : ''}`}
-      style={{ '--dot-color': d.color }}
-    />
-  ));
-}
-
-// Tagesgruppe (Agenda + Woche): links ein Datums-Block (Wochentag, Tageszahl,
-// Monat), rechts die Termine. Zwischen den Tagen trennt eine Linie, der
-// heutige Tag ist farbig hervorgehoben.
-function DayGroup({ str, today, events, calMap, onOpen, onToggleTodo, showEmpty, groupRef }) {
-  const d = parseDateStr(str);
-  if (events.length === 0 && !showEmpty) return null;
-  const isToday = str === today;
-  const isWeekend = d.getDay() === 0 || d.getDay() === 6;
-  return (
-    <section
-      className={`calview-day-group ${isToday ? 'today' : ''} ${isWeekend ? 'weekend' : ''}`}
-      id={`cal-day-${str}`}
-      ref={groupRef}
-    >
-      <div className="calview-day-date">
-        <span className="calview-day-wd">{WEEKDAYS_SHORT[(d.getDay() + 6) % 7]}</span>
-        <span className="calview-day-num">{d.getDate()}</span>
-        <span className="calview-day-mon">{MONTH_NAMES[d.getMonth()].slice(0, 3)}</span>
-      </div>
-      <div className="calview-day-events">
-        {events.length === 0 && <div className="calview-group-empty">Nichts geplant</div>}
-        {events.map((ev) => (
-          <CalendarEventRow key={`${ev.id}:${str}`} ev={ev} calMap={calMap} onOpen={onOpen} onToggleTodo={onToggleTodo} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export default function CalendarView({ session, initialDetail = null, todos = [], onToggleTodo, onEditTodo }) {
-  const [mode, setMode] = useState('agenda'); // 'agenda' | 'woche' | 'monat'
+  const [mode, setMode] = useState('monat'); // 'monat' (Standard) | 'woche' | 'agenda'
   const [refDate, setRefDate] = useState(new Date());
-  const [selDay, setSelDay] = useState(toDateStr(new Date())); // Woche: markierter Tag
   const [agendaDays, setAgendaDays] = useState(AGENDA_STEP_DAYS);
   const [dbEvents, setDbEvents] = useState({}); // Map<dateStr, event[]> — nur calendar_events, ungefiltert
   const [loading, setLoading] = useState(true);
@@ -114,7 +70,7 @@ export default function CalendarView({ session, initialDetail = null, todos = []
   const [query, setQuery] = useState(''); // Suche, nicht gespeichert
   const [filterOpen, setFilterOpen] = useState(false);
   const { showToast } = useUi();
-  const groupRefs = useRef({});
+  const [wizard, setWizard] = useState(null); // null | { edit: Termin | null } — Eingabe-Wizard für eigene Einträge
   const [conn, setConn] = useState(null);       // google_calendar_connections-Zeile | null
   const [syncing, setSyncing] = useState(false);
   const [syncFailed, setSyncFailed] = useState(null); // Fehlertext des letzten manuellen/auto Syncs
@@ -311,7 +267,7 @@ export default function CalendarView({ session, initialDetail = null, todos = []
     if (mode === 'woche') setRefDate((d) => addDays(d, dir * 7));
     else setRefDate((d) => new Date(d.getFullYear(), d.getMonth() + dir, 1));
   }
-  function goToday() { setRefDate(new Date()); setSelDay(todayStr); }
+  function goToday() { setRefDate(new Date()); }
   // Richtung zu „heute“: Liegt der Zeitraum in der Zukunft, steht der Button
   // links vom Datum (Pfeil nach links), in der Vergangenheit rechts.
   const now = new Date();
@@ -328,24 +284,40 @@ export default function CalendarView({ session, initialDetail = null, todos = []
   function switchMode(key) {
     setMode(key);
     if (key !== 'agenda') setRefDate(new Date());
-    setSelDay(todayStr);
   }
 
-  // Woche: Tag im Streifen antippen → zur Tagesgruppe darunter scrollen.
-  function jumpToDay(str) {
-    setSelDay(str);
-    groupRefs.current[str]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Termin abhaken / eigenen Eintrag löschen (Detail-Sheet)
+  async function toggleEventDone(ev) {
+    const next = !ev.done;
+    try {
+      await setEventDone(ev.id, next);
+      setDetail((d) => (d && d.id === ev.id ? { ...d, done: next } : d));
+      setReloadKey((k) => k + 1);
+    } catch (e) {
+      console.error('[CalendarView] done', e);
+      showToast('Konnte nicht gespeichert werden');
+    }
+  }
+  async function removeOwn(ev) {
+    if (!(await confirmDialog({ title: 'Eintrag löschen?' }))) return;
+    try {
+      await deleteOwnEntry(ev.id);
+      setDetail(null);
+      setReloadKey((k) => k + 1);
+      showToast('Eintrag gelöscht');
+    } catch (e) {
+      console.error('[CalendarView] löschen', e);
+      showToast('Konnte nicht gelöscht werden');
+    }
   }
 
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(refDate), i));
-  const rowProps = { calMap, onOpen: setDetail, onToggleTodo };
   const agendaKeys = Object.keys(events).sort();
-  const agendaHasToday = agendaKeys.includes(todayStr);
 
   return (
     <div className="calview">
       <div className="calview-mode-toggle">
-        {[['agenda', 'Agenda'], ['woche', 'Woche'], ['monat', 'Monat']].map(([key, label]) => (
+        {[['monat', 'Monat'], ['woche', 'Woche'], ['agenda', 'Agenda']].map(([key, label]) => (
           <button key={key} className={mode === key ? 'active' : ''} onClick={() => switchMode(key)}>
             {label}
           </button>
@@ -471,9 +443,6 @@ export default function CalendarView({ session, initialDetail = null, todos = []
       {mode === 'agenda' && (
         <div className="calview-day-list">
           {loading && <SkeletonList rows={3} />}
-          {!loading && !agendaHasToday && !filterActive && (
-            <DayGroup str={todayStr} today={todayStr} events={[]} showEmpty {...rowProps} />
-          )}
           {!loading && agendaKeys.length === 0 && (
             filterActive ? (
               <div className="calview-empty">
@@ -485,9 +454,10 @@ export default function CalendarView({ session, initialDetail = null, todos = []
               <div className="calview-empty">In den nächsten {agendaDays} Tagen steht nichts an.</div>
             )
           )}
-          {!loading && agendaKeys.map((str) => (
-            <DayGroup key={str} str={str} today={todayStr} events={events[str]} {...rowProps} />
-          ))}
+          {!loading && (agendaKeys.length > 0 || !filterActive) && (
+            <AgendaDays keys={agendaKeys} events={events} todayStr={todayStr} calMap={calMap}
+              onOpen={setDetail} onToggleTodo={onToggleTodo} showEmptyToday={!filterActive} />
+          )}
           <button className="calview-more-btn" onClick={() => setAgendaDays((n) => n + AGENDA_STEP_DAYS)}>
             Weitere {AGENDA_STEP_DAYS} Tage laden
           </button>
@@ -495,42 +465,8 @@ export default function CalendarView({ session, initialDetail = null, todos = []
       )}
 
       {mode === 'woche' && (
-        <>
-          <div className="calview-week-strip">
-            {weekDays.map((d, i) => {
-              const str = toDateStr(d);
-              return (
-                <button
-                  key={str}
-                  className={`calview-week-day ${str === todayStr ? 'today' : ''} ${str === selDay ? 'selected' : ''}`}
-                  onClick={() => jumpToDay(str)}
-                >
-                  <span className="calview-week-wd">{WEEKDAYS_SHORT[i]}</span>
-                  <span className="calview-week-dd">{d.getDate()}</span>
-                  <div className="calview-week-dots">
-                    <EventDots events={events[str] ?? []} calMap={calMap} />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-          <div className="calview-day-list">
-            {weekDays.map((d) => {
-              const str = toDateStr(d);
-              return (
-                <DayGroup
-                  key={str}
-                  str={str}
-                  today={todayStr}
-                  events={events[str] ?? []}
-                  showEmpty
-                  groupRef={(el) => { groupRefs.current[str] = el; }}
-                  {...rowProps}
-                />
-              );
-            })}
-          </div>
-        </>
+        <WeekPlan weekDays={weekDays} events={events} todayStr={todayStr} calMap={calMap}
+          onOpen={setDetail} onToggleTodo={onToggleTodo} />
       )}
 
       {mode === 'monat' && (
@@ -601,6 +537,25 @@ export default function CalendarView({ session, initialDetail = null, todos = []
           onClose={() => setDetail(null)}
           onToggleTodo={onToggleTodo}
           onEditTodo={(id) => { setDetail(null); onEditTodo?.(todos.find((t) => t.id === id)); }}
+          onToggleDone={toggleEventDone}
+          onEditOwn={(e) => { setDetail(null); setWizard({ edit: e }); }}
+          onDeleteOwn={removeOwn}
+        />
+      )}
+
+      {/* +-Knopf (Portal an <body>, wie der Sync-Knopf): neuer eigener Eintrag */}
+      {createPortal(
+        <button type="button" className="calview-add-fab" onClick={() => setWizard({ edit: null })} aria-label="Neuer Eintrag">
+          <Icon name="plus" size={null} className="glyph" />
+        </button>,
+        document.body,
+      )}
+
+      {wizard && (
+        <CalendarEntryWizard
+          editEntry={wizard.edit}
+          onClose={() => setWizard(null)}
+          onSaved={() => { setReloadKey((k) => k + 1); showToast(wizard.edit ? 'Eintrag aktualisiert' : 'Eintrag gespeichert'); }}
         />
       )}
     </div>

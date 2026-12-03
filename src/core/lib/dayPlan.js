@@ -7,6 +7,7 @@
 
 import { getSupabase } from './supabaseClient';
 import { isDone, todayStr } from './habitsStore.js';
+import { ownColorVar } from './calendarUtils.js';
 
 // Gleiche Schreiboperation wie modules/sport/lib/spoData.setWorkoutStatus —
 // hier dupliziert, weil core nicht aus modules importieren darf. Beide
@@ -35,16 +36,16 @@ export function sportLabel(w) {
   return last.charAt(0).toUpperCase() + last.slice(1);
 }
 
-// Aus dem Kalender kommen nur Google-Termine in den Plan. Aufgaben haben ihre
+// Aus dem Kalender kommen Google-Termine und eigene Einträge in den Plan. Aufgaben haben ihre
 // eigene Hub-Karte, Training einen eigenen Block — sonst stünde alles doppelt da.
 // `ev` ist die Kalenderzeile selbst (für "Bearbeiten" → Detailansicht im Kalender),
-// `color` die Farbe des Google-Kalenders (Streifen links an der Terminkarte).
+// `color` die Farbe (Google: Farbe des Kalenders, eigene Einträge: gewählte Farbe) für den Streifen links.
 function plainEvents(events, calColors) {
   return (events ?? [])
-    .filter((e) => e.source_module === 'google')
+    .filter((e) => e.source_module === 'google' || e.source_module === 'own')
     .map((e) => ({
       id: e.id, title: e.title, time: e.event_time ? e.event_time.slice(0, 5) : null,
-      done: Boolean(e.done), color: calColors[e.google_calendar_id] ?? null, ev: e,
+      done: Boolean(e.done), color: e.source_module === 'own' ? ownColorVar(e.color) : (calColors[e.google_calendar_id] ?? null), ev: e,
     }));
 }
 
