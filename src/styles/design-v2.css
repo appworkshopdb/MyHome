@@ -1828,3 +1828,25 @@ button.cl-row-btn { cursor: pointer; }
 
 /* Einkauf: Kennzeichnung "Schon aufgeschrieben" in der Vorschlagszeile (Liste und Anlege-Wizard) */
 .sho-dup { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; margin-left: 8px; font-size: var(--fs-small); font-weight: 900; color: var(--m-deep, var(--text-primary)); }
+
+/* Einkauf · Häufig: Fenster "Zu welcher Liste?" (FreqListSheet) */
+.sho-fl { display: grid; gap: 8px; padding: 0 18px 22px; }
+.sho-fl .ui-sheet-head { padding-left: 2px; padding-right: 0; }
+.sho-fl-lists { display: grid; gap: 8px; }
+.sho-fl-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 14px; text-align: left;
+  border: 0; border-radius: var(--rad-xl, 20px); background: var(--surface-raised); box-shadow: inset 0 0 0 1.5px var(--border-hairline);
+  font: inherit; color: var(--text-primary); cursor: pointer;
+}
+.sho-fl-row.is-on { background: var(--m-tint); box-shadow: inset 0 0 0 1.5px var(--m-ac); color: var(--m-ink); }
+.sho-fl-box {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border-strong);
+  color: var(--m-on);
+}
+.sho-fl-row.is-on .sho-fl-box { background: var(--m-ac); border-color: var(--m-ac); }
+.sho-fl-name { flex: 1; min-width: 0; display: block; }
+.sho-fl-name b { display: block; font-size: var(--fs-body); font-weight: 800; line-height: 1.25; }
+.sho-fl-name small { display: block; font-size: var(--fs-caption); font-weight: 700; color: var(--text-muted); }
+.sho-fl-row.is-on .sho-fl-name small { color: inherit; opacity: 0.8; }
+.sho-fl-row .sho-dup { max-width: 42%; line-height: 1.2; font-size: var(--fs-caption); }
+.sho-fl-err { margin: 0; font-size: var(--fs-small); font-weight: 700; color: var(--status-critical); }

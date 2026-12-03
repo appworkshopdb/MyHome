@@ -1,12 +1,13 @@
 // modules/shopping/components/FreqView.jsx
 // Rangliste der häufigsten (abgehakten) Artikel über alle Listen.
 // Filter: Top 3 / Top 10 / Top 20.
-// Tap + → zur ausgewählten Liste hinzufügen.
+// Tap + → Fenster "Zu welcher Liste?" (Mehrfachauswahl, auch bei nur einer Liste), dort bestätigen.
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useUi } from '../../../core/lib/UiContext';
-import { loadFrequentItems, loadLists, saveItem } from '../lib/shoData.js';
-import { SkeletonList, ListGroup, ListRow, FilterChip, EmptyState, ErrorState, IconButton, Field } from '../../../core/components/ui';
+import { loadFrequentItems, loadLists } from '../lib/shoData.js';
+import { SkeletonList, ListGroup, ListRow, FilterChip, EmptyState, ErrorState, IconButton } from '../../../core/components/ui';
+import FreqListSheet from './FreqListSheet.jsx';
 
 const LIMITS = [
   { label: 'Top 3',  value: 3  },
@@ -20,8 +21,7 @@ export default function FreqView() {
   const [lists,     setLists]     = useState([]);
   const [loading,   setLoading]   = useState(true);
   const [limit,     setLimit]     = useState(10);   // aktiver Filter
-  const [targetId,  setTargetId]  = useState(null); // welche Liste
-  const [adding,    setAdding]    = useState(null);
+  const [pickItem, setPickItem]  = useState(null); // Artikel, für den das Listen-Fenster offen ist
   const [error,     setError]     = useState(null);
 
   useEffect(() => {
@@ -29,33 +29,20 @@ export default function FreqView() {
       .then(([freq, ls]) => {
         setAllItems(freq);
         setLists(ls);
-        if (ls.length > 0) setTargetId(ls[0].id);
       })
       .catch(() => setError('Konnte nicht geladen werden.'))
       .finally(() => setLoading(false));
   }, []);
 
   const items       = allItems.slice(0, limit);
-  const targetList  = lists.find((l) => l.id === targetId);
   const totalUnique = allItems.length;
+  // Erledigte Listen nimmt niemand mehr auf
+  const openLists   = useMemo(() => lists.filter((l) => (l.status || 'offen') !== 'erledigt'), [lists]);
 
-  async function handleAdd(item) {
-    if (!targetId) { setError('Keine Zielliste gewählt.'); return; }
-    setAdding(item.name);
-    try {
-      await saveItem({
-        list_id:  targetId,
-        name:     item.name,
-        category: item.category,
-        quantity: item.quantity ?? null,
-        unit:     item.unit    ?? null,
-      });
-      showToast(`„${item.name}“ zu „${targetList?.name}“ hinzugefügt`);
-    } catch {
-      setError('Hinzufügen fehlgeschlagen.');
-    } finally {
-      setAdding(null);
-    }
+  function handleDone(names) {
+    const text = names.length === 1 ? `zu „${names[0]}“` : `zu ${names.length} Listen`;
+    showToast(`„${pickItem.name}“ ${text} hinzugefügt`);
+    setPickItem(null);
   }
 
   if (loading) return <SkeletonList rows={5} />;
@@ -63,16 +50,6 @@ export default function FreqView() {
   return (
     <div className="sho-freq-view">
       {error && <ErrorState title={error} />}
-
-      {lists.length > 1 && (
-        <Field label="Hinzufügen zu" htmlFor="sho-freq-target">
-          <select id="sho-freq-target" value={targetId || ''} onChange={(e) => setTargetId(e.target.value)} className="ui-input">
-            {lists.map((l) => (
-              <option key={l.id} value={l.id}>{l.icon || '🛒'} {l.name}</option>
-            ))}
-          </select>
-        </Field>
-      )}
 
       <div className="sho-freq-filter">
         {LIMITS.map((l) => (
@@ -95,13 +72,16 @@ export default function FreqView() {
                 icon="plus"
                 label={`${item.name} zur Liste hinzufügen`}
                 variant="quiet"
-                disabled={adding === item.name || !targetId}
-                onClick={() => handleAdd(item)}
+                onClick={() => setPickItem(item)}
               />
             )}
           />
         ))}
       </ListGroup>
+
+      {pickItem && (
+        <FreqListSheet item={pickItem} lists={openLists} onClose={() => setPickItem(null)} onDone={handleDone} />
+      )}
     </div>
   );
 }
