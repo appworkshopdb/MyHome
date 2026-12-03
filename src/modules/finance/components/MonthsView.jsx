@@ -11,7 +11,8 @@ import AvailableCard from '../../../core/components/AvailableCard';
 import { formatRelativeDate } from '../../../core/lib/format';
 import * as db from '../lib/finData';
 import EntryDetailSheet from './EntryDetailSheet';
-import { IconChevronLeft, IconChevronRight, IconEdit, IconTrash } from '../../../core/components/Icons';
+import { IconChevronLeft, IconChevronRight } from '../../../core/components/Icons';
+import SwipeRow from '../../../core/components/SwipeRow';
 import Icon from '../../../core/components/Icon';
 import { SkeletonList, confirmDialog } from '../../../core/components/ui';
 
@@ -57,11 +58,15 @@ function EntryRow({ e, onOpenModal, onTogglePaid, onEdit, onDelete, showOpen = f
     onTogglePaid(e);
   }
 
-  return (
-    <div
-      className="fin-row"
-      onClick={() => onOpenModal({ entry: e, defaultCategory: e.category })}
-    >
+  // Wischen nach links: Bearbeiten / Löschen (SwipeRow). Der zweite Wisch löst "Löschen" aus; die
+  // Rückfrage kommt von onDelete (confirmDialog in MonthsView). Ohne beide Handler bleibt die Zeile normal.
+  const swipeActions = [
+    ...(onEdit ? [{ key: 'edit', icon: 'edit', label: `${e.name} bearbeiten`, onPress: () => onEdit(e) }] : []),
+    ...(onDelete ? [{ key: 'del', tone: 'danger', icon: 'trash', label: `${e.name} löschen`, onPress: () => onDelete(e) }] : []),
+  ];
+  const openEntry = () => onOpenModal({ entry: e, defaultCategory: e.category });
+  const content = (
+    <>
       {!isIncome && (
         <div
           className={`fin-row-check ${fully ? 'checked' : ''} ${partly ? 'partial' : ''} ${flashing ? 'flash' : ''}`}
@@ -101,20 +106,17 @@ function EntryRow({ e, onOpenModal, onTogglePaid, onEdit, onDelete, showOpen = f
           {formatEur(shownAmount).replace('€', '').trim()}
           {showOpen && partly && <span className="fin-row-of">von {formatEur(e.amount)}</span>}
         </div>
-        {(onEdit || onDelete) && (
-          <div className="fin-row-btns">
-            {onEdit && (
-              <button type="button" className="fin-row-btn" aria-label={`${e.name} bearbeiten`}
-                onClick={(ev) => { ev.stopPropagation(); onEdit(e); }}><IconEdit /></button>
-            )}
-            {onDelete && (
-              <button type="button" className="fin-row-btn fin-row-btn--del" aria-label={`${e.name} löschen`}
-                onClick={(ev) => { ev.stopPropagation(); onDelete(e); }}><IconTrash size={16} /></button>
-            )}
-          </div>
-        )}
       </div>
-    </div>
+    </>
+  );
+
+  if (swipeActions.length === 0) {
+    return <div className="fin-row" onClick={openEntry}>{content}</div>;
+  }
+  return (
+    <SwipeRow rowClassName="fin-row" rowProps={{ onClick: openEntry }} actions={swipeActions}>
+      {content}
+    </SwipeRow>
   );
 }
 

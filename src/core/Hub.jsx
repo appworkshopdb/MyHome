@@ -22,6 +22,7 @@ import AvailableCard from './components/AvailableCard';
 import AreaList from './components/AreaList';
 import AreaRow from './components/AreaRow';
 import TodoSheet from './components/TodoSheet';
+import SwipeRow from './components/SwipeRow';
 import HubCalendar from './components/HubCalendar'; // ⚠️ von bereich 'kalender' abgelöst durch CalendarView (Tag/Woche/Monat) — Datei bewusst nicht gelöscht, falls die Wochenstreifen-Optik nochmal gebraucht wird (analog ModuleTabs.jsx)
 import CalendarView from './components/CalendarView';
 import { fb } from './lib/feedback';
@@ -399,6 +400,16 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   }
 
 
+  // Wisch-Knöpfe einer Aufgabe: Bearbeiten (TodoSheet) und Erledigt / Wiederherstellen
+  function todoActions(todo) {
+    return [
+      { key: 'edit', icon: 'edit', label: `${todo.title} bearbeiten`, onPress: () => openEditTodo(todo) },
+      { key: 'ok', tone: 'ok', icon: todo.done ? 'restore' : 'check',
+        label: todo.done ? `${todo.title} wiederherstellen` : `${todo.title} als erledigt markieren`,
+        onPress: () => handleToggleTodo(todo.id, todo.done) },
+    ];
+  }
+
   async function handleDeleteTodo(id) {
     setTodos((prev) => prev.filter((t) => t.id !== id));
     try { await deleteTodo(id); }
@@ -557,7 +568,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
           {todoView !== 'erledigt' && (
             <div className="hub-todo-list">
               {visibleTodos.map((todo) => (
-                <div key={todo.id} className="hub-todo-row">
+                <SwipeRow key={todo.id} rowClassName="hub-todo-row" actions={todoActions(todo)}>
                   <button
                     className={`hub-todo-check ${todo.done ? 'checked' : ''}`}
                     onClick={() => handleToggleTodo(todo.id, todo.done)}
@@ -581,7 +592,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                     onClick={() => handleDeleteTodo(todo.id)}
                     aria-label="Löschen"
                   ><Icon name="close" size={null} className="glyph" /></button>
-                </div>
+                </SwipeRow>
               ))}
             </div>
           )}
@@ -592,7 +603,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                 <div className="hub-todo-empty">Noch nichts erledigt.</div>
               ) : (
                 todosErledigt.map((todo) => (
-                  <div key={todo.id} className="hub-todo-row done">
+                  <SwipeRow key={todo.id} rowClassName="hub-todo-row done" actions={todoActions(todo)}>
                     <button
                       className="hub-todo-check checked"
                       onClick={() => handleToggleTodo(todo.id, todo.done)}
@@ -609,7 +620,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                       onClick={() => handleDeleteTodo(todo.id)}
                       aria-label="Löschen"
                     ><Icon name="close" size={null} className="glyph" /></button>
-                  </div>
+                  </SwipeRow>
                 ))
               )}
             </div>
@@ -701,7 +712,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                   const label = todoStatus(todo, todayStr);
                   const kritisch = Boolean(todo.due_date && todo.due_date < todayStr);
                   return (
-                    <div key={todo.id} className="hub-task-row">
+                    <SwipeRow key={todo.id} rowClassName="hub-task-row" actions={todoActions(todo)}>
                       <button
                         className="hub-task-check"
                         onClick={() => handleToggleTodo(todo.id, todo.done)}
@@ -715,7 +726,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                           {label}
                         </span>
                       )}
-                    </div>
+                    </SwipeRow>
                   );
                 })}
                 <button className="hub-task-row hub-task-add" onClick={openNewTodo}>

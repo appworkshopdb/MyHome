@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
 import Money from './Money';
 import MacroDial, { hasMacroDial } from './MacroDial';
 import Icon from './Icon';
+import SwipeRow from './SwipeRow';
 import MealIcon from './MealIcon';
 
 // Tagesplan im Hub: DayPlanSection (der Plan selbst, abhakbar, immer sichtbar). Abhaken läuft über die
@@ -86,83 +86,21 @@ export function NutritionBlock({ data, onOpen, label = 'Ernährung', hideOpen = 
   );
 }
 
-// Ein Termin als eigene Karte. Nach links wischen zeigt "Bearbeiten" (öffnet den Termin im
-// Kalender) und "Erledigt"; ein zweiter Wisch nach links oder ein Tipp auf den Haken markiert
-// ihn als erledigt (bei einem erledigten Termin wieder als offen). Der Streifen links trägt die
-// Farbe des Kalenders. SWIPE_W muss zu --dp-ev-w in design-v2.css passen.
-const SWIPE_W = 124;
-const SWIPE_AGAIN = 40;
-
+// Ein Termin als eigene Karte (Wischen: Bearbeiten / Erledigt, siehe SwipeRow). Bearbeiten öffnet
+// den Termin im Kalender, Erledigt (auch der zweite Wisch) hakt ihn ab bzw. öffnet ihn wieder.
+// Der Streifen links trägt die Farbe des Kalenders.
 function EventRow({ e, onToggle, onEdit }) {
-  const itemRef = useRef(null);
-  const rowRef = useRef(null);
-  const drag = useRef(null);
-  const [open, setOpen] = useState(false);
-
-  const setX = (x) => rowRef.current?.style.setProperty('--x', `${x}px`);
-  useEffect(() => { if (e.color) itemRef.current?.style.setProperty('--cal', e.color); }, [e.color]);
-  useEffect(() => { setX(open ? -SWIPE_W : 0); }, [open]);
-
-  function finish(toggle) {
-    setOpen(false);
-    setX(0);
-    if (toggle) onToggle(e.ev);
-  }
-  function onDown(ev) {
-    drag.current = { startX: ev.clientX, base: open ? -SWIPE_W : 0, moved: false, id: ev.pointerId };
-  }
-  function onMove(ev) {
-    const d = drag.current;
-    if (!d) return;
-    const dx = ev.clientX - d.startX;
-    if (!d.moved) {
-      if (Math.abs(dx) < 6) return;
-      d.moved = true;
-      itemRef.current?.classList.add('drag');
-      ev.currentTarget.setPointerCapture(d.id);
-    }
-    setX(Math.max(-SWIPE_W - 70, Math.min(0, d.base + dx)));
-  }
-  function onUp(ev) {
-    const d = drag.current;
-    drag.current = null;
-    itemRef.current?.classList.remove('drag');
-    if (!d) return;
-    if (!d.moved) { if (open) finish(false); return; }
-    const dx = ev.clientX - d.startX;
-    if (open && dx < -SWIPE_AGAIN) { finish(true); return; } // zweiter Wisch = erledigt
-    const next = open ? !(dx > SWIPE_W / 3) : dx < -SWIPE_W / 2;
-    setX(next ? -SWIPE_W : 0);
-    setOpen(next);
-  }
-  function onCancel() {
-    drag.current = null;
-    itemRef.current?.classList.remove('drag');
-    setX(open ? -SWIPE_W : 0);
-  }
-  function onKey(ev) {
-    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setOpen((o) => !o); }
-  }
-
+  const actions = [
+    { key: 'edit', label: `${e.title} bearbeiten`, icon: 'edit', onPress: () => onEdit(e.ev) },
+    { key: 'ok', tone: 'ok', icon: e.done ? 'restore' : 'check',
+      label: e.done ? `${e.title} wieder öffnen` : `${e.title} als erledigt markieren`, onPress: () => onToggle(e.ev) },
+  ];
   return (
-    <div ref={itemRef} className={`dayplan-ev ${e.done ? 'done' : ''}`}>
-      <div className="dayplan-ev-acts">
-        <button className="dayplan-ev-act dayplan-ev-edit" tabIndex={open ? 0 : -1}
-          aria-label={`${e.title} bearbeiten`} onClick={() => { setOpen(false); setX(0); onEdit(e.ev); }}>
-          <Icon name="edit" size={null} className="glyph" />
-        </button>
-        <button className="dayplan-ev-act dayplan-ev-ok tone-food" tabIndex={open ? 0 : -1}
-          aria-label={e.done ? `${e.title} wieder öffnen` : `${e.title} als erledigt markieren`}
-          onClick={() => finish(true)}>
-          <Icon name={e.done ? 'restore' : 'check'} size={null} className="glyph" />
-        </button>
-      </div>
-      <div ref={rowRef} className="dayplan-ev-row" role="button" tabIndex={0} aria-expanded={open}
-        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel} onKeyDown={onKey}>
-        <span className="dayplan-time">{e.time ?? 'ganztägig'}</span>
-        <span className="dayplan-row-title">{e.title}</span>
-      </div>
-    </div>
+    <SwipeRow actions={actions} className={`dayplan-ev ${e.done ? 'done' : ''}`} rowClassName="dayplan-ev-row"
+      cssVars={{ '--cal': e.color }} focusable>
+      <span className="dayplan-time">{e.time ?? 'ganztägig'}</span>
+      <span className="dayplan-row-title">{e.title}</span>
+    </SwipeRow>
   );
 }
 
