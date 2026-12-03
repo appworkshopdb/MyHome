@@ -189,8 +189,8 @@
   --mod-hab-tint:   #FBEBC0; --mod-hab-ink:   #4B3A0C; --mod-hab-ac:   #C99512; --mod-hab-on:   #3B2A00; --mod-hab-deep:   #8A6200;
   --mod-hab-hero:   linear-gradient(150deg, #F6CE62 0%, #E3A92B 100%); --mod-hab-hero-ink: #3B2A00; --mod-hab-pill: #F6CE62;
 
-  --mod-shop-tint:  #E6DFF5; --mod-shop-ink:  #2E2457; --mod-shop-ac:  #7461C4; --mod-shop-on:  #FFFFFF; --mod-shop-deep:  #5F4DB0;
-  --mod-shop-hero:  linear-gradient(150deg, #7360C8 0%, #5F4DB0 100%); --mod-shop-hero-ink: #FFFFFF; --mod-shop-pill: #5F4DB0;
+  --mod-shop-tint:  #FBE2CC; --mod-shop-ink:  #55290A; --mod-shop-ac:  #B85509; --mod-shop-on:  #FFFFFF; --mod-shop-deep:  #9A4606;
+  --mod-shop-hero:  linear-gradient(150deg, #C25F12 0%, #9A4606 100%); --mod-shop-hero-ink: #FFFFFF; --mod-shop-pill: #9A4606;
 
   --mod-n-tint:     #EADFCF; --mod-n-ink:     #3E3A36; --mod-n-ac:     #6B5F52; --mod-n-on:     #FFFFFF; --mod-n-deep:     #6B5F52;
 

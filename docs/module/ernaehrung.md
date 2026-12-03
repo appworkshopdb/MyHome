@@ -14,7 +14,10 @@ nicht vorgewählt. Der Hinweis mit "Rückgängig"/"Liste öffnen" (`ActionToast`
 das Einkaufsmodul (einmalige NEU-Markierung, gezielt Liste öffnen) läuft im Speicher über `core/lib/shoppingHandoff.js`.
 Artikelansicht der Einkaufsliste (`ItemsView.jsx`, Styles am Ende von `design-v2.css`): Kopf-Karte mit Fortschritt und
 "Einkauf abschließen", Zahlungen als schmale Karte, Kategorien als Karten, Menge als Chip, schwebende Eingabeleiste.
-Löschen nur im Bearbeiten-Modus der Zeile (Tipp auf die Zeile). Der globale Plus-Knopf ist dort ausgeblendet
+Zeilen sind per `SwipeRow` wischbar (Bearbeiten / Löschen, zweiter Wisch löscht; Abhaken bleibt der Knopf links); Tipp auf
+die Zeile öffnet weiter das Bearbeiten. Läden-Filter als `FilterChip`. Modulfarbe Einkauf ist Mandarine (seit 03.12.2026).
+Vorschläge: `ALL_SUGGESTIONS` blendet Einzahl-Doppelte aus (`SUGGEST_HIDE` in `lib/data/items.js`), die bleiben aber in
+`CATEGORY_MAP`; Reihenfolge der Kategorien: `CATEGORY_ORDER` (auch Schritt 3 im Anlege-Wizard gruppiert danach). Der globale Plus-Knopf ist dort ausgeblendet
 (`data-sho-items` am `<html>`, gesetzt von `ShoppingModule`). Einheiten "Zehe"/"Scheibe" gibt es auch in der
 Einkaufsliste (`UNIT_OPTIONS`).
 "Alle Listen" (`ListView.jsx`, Klassen `.sho-lseg`/`.sho-lrow*`/`.sho-lsheet*` in `design-v2.css`): oben `FocusCard` (Liste "Im Einkauf",

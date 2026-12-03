@@ -6,6 +6,7 @@
 
 // ─── Kategorie-Zuordnung ──────────────────────────────────────────────
 export const CATEGORY_MAP = {
+  'Obst': 'Obst & Gemüse', 'Gemüse': 'Obst & Gemüse',
   'Äpfel': 'Obst & Gemüse', 'Apfel': 'Obst & Gemüse', 'Bananen': 'Obst & Gemüse',
   'Banane': 'Obst & Gemüse', 'Orangen': 'Obst & Gemüse', 'Orange': 'Obst & Gemüse',
   'Zitronen': 'Obst & Gemüse', 'Zitrone': 'Obst & Gemüse', 'Erdbeeren': 'Obst & Gemüse',
@@ -103,7 +104,23 @@ export const CATEGORY_MAP = {
   'Sonnencreme': 'Drogerie', 'Körperlotion': 'Drogerie', 'Feuchttücher': 'Drogerie',
 };
 
-export const ALL_SUGGESTIONS = Object.keys(CATEGORY_MAP).sort((a, b) => a.localeCompare(b, 'de'));
+// Einzahl-Formen bleiben in CATEGORY_MAP (damit getippte Namen sortiert werden), erscheinen aber
+// nicht als Vorschlag neben ihrer Mehrzahl ("Banane" neben "Bananen").
+const SUGGEST_HIDE = new Set([
+  'Apfel', 'Banane', 'Orange', 'Zitrone', 'Tomate', 'Gurke', 'Zwiebel', 'Kartoffel',
+  'Birne', 'Avocado', 'Croissant', 'Ei',
+]);
+
+export const ALL_SUGGESTIONS = Object.keys(CATEGORY_MAP)
+  .filter((k) => !SUGGEST_HIDE.has(k))
+  .sort((a, b) => a.localeCompare(b, 'de'));
+
+// Reihenfolge der Kategorien in der Liste und im Anlege-Wizard (Gang durch den Laden)
+export const CATEGORY_ORDER = [
+  'Obst & Gemüse', 'Brot & Backwaren', 'Milch & Eier',
+  'Fleisch & Fisch', 'Tiefkühl', 'Nudeln & Reis',
+  'Vorrat', 'Getränke', 'Snacks & Süßes', 'Drogerie', 'Sonstiges',
+];
 
 export function getCategory(name) {
   if (!name) return 'Sonstiges';

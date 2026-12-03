@@ -6,19 +6,14 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   loadItems, saveItem, toggleItemDone, deleteItem, resetAllItems,
 } from '../lib/shoData.js';
-import { ALL_SUGGESTIONS, STORE_NAMES, UNIT_OPTIONS, getCategory } from '../lib/data/items.js';
+import { ALL_SUGGESTIONS, CATEGORY_ORDER, STORE_NAMES, UNIT_OPTIONS, getCategory } from '../lib/data/items.js';
 import { takeFreshItems } from '../../../core/lib/shoppingHandoff.js';
 import { fb } from '../../../core/lib/feedback';
 import { useUi } from '../../../core/lib/UiContext';
 import CompleteListSheet from './CompleteListSheet.jsx';
 import Icon from '../../../core/components/Icon.jsx';
-import { SkeletonList, Button, ErrorState, EmptyState } from '../../../core/components/ui';
-
-const CATEGORY_ORDER = [
-  'Obst & Gemüse', 'Brot & Backwaren', 'Milch & Eier',
-  'Fleisch & Fisch', 'Tiefkühl', 'Nudeln & Reis',
-  'Vorrat', 'Getränke', 'Snacks & Süßes', 'Drogerie', 'Sonstiges',
-];
+import SwipeRow from '../../../core/components/SwipeRow.jsx';
+import { SkeletonList, Button, ErrorState, EmptyState, FilterChip } from '../../../core/components/ui';
 
 function groupByCategory(items) {
   const groups = {};
@@ -221,20 +216,11 @@ export default function ItemsView({ list, onBack }) {
       {/* Laden-Filter */}
       {storeNames.length > 0 && (
         <div className="sho-store-filter">
-          <button
-            className={`sho-store-pill ${activeStore === '' ? 'active' : ''}`}
-            onClick={() => setActiveStore('')}
-          >
-            Alle
-          </button>
+          <FilterChip selected={activeStore === ''} onClick={() => setActiveStore('')}>Alle</FilterChip>
           {storeNames.map((name) => (
-            <button
-              key={name}
-              className={`sho-store-pill ${activeStore === name ? 'active' : ''}`}
-              onClick={() => setActiveStore(activeStore === name ? '' : name)}
-            >
+            <FilterChip key={name} selected={activeStore === name} onClick={() => setActiveStore(activeStore === name ? '' : name)}>
               {name}
-            </button>
+            </FilterChip>
           ))}
         </div>
       )}
@@ -424,8 +410,10 @@ function ItemRow({ item, onToggle, onDelete, onEdit, allStores, mark }) {
     : null;
   const storeLabel = item.item_store_name || item.store_name;
 
-  return (
-    <div className={`sho-item-row ${item.done ? 'sho-item-done' : ''}${mark ? ' sho-item-fresh' : ''}${editing ? ' sho-item-editing' : ''}`}>
+  const rowClass = `sho-item-row ${item.done ? 'sho-item-done' : ''}${mark ? ' sho-item-fresh' : ''}${editing ? ' sho-item-editing' : ''}`;
+
+  const content = (
+    <>
       <button
         className={`sho-item-check ${item.done ? 'done' : ''}`}
         onClick={() => { setEditing(false); onToggle(item); }}
@@ -490,13 +478,7 @@ function ItemRow({ item, onToggle, onDelete, onEdit, allStores, mark }) {
               {mark && <span className="sho-item-tag">{mark === 'new' ? 'NEU' : '+'}</span>}
             </span>
             {item.note && <span className="sho-item-note">{item.note}</span>}
-            {(storeLabel || !metaLabel) && (
-              <span className="sho-item-note">
-                {!metaLabel && <span className="sho-item-meta--hint">Menge tippen …</span>}
-                {!metaLabel && storeLabel ? ' · ' : ''}
-                {storeLabel}
-              </span>
-            )}
+            {storeLabel && <span className="sho-item-note">{storeLabel}</span>}
           </div>
           {metaLabel && (
             <button type="button" className="sho-item-qty" onClick={openEdit} aria-label={`Menge ändern: ${metaLabel}`}>
@@ -505,7 +487,23 @@ function ItemRow({ item, onToggle, onDelete, onEdit, allStores, mark }) {
           )}
         </>
       )}
-    </div>
+    </>
+  );
+
+  // Beim Bearbeiten eine feste Zeile (Eingabefelder und Wischen vertragen sich nicht), sonst wischbar:
+  // Wisch nach links zeigt Bearbeiten und Löschen, der zweite Wisch löscht (wie im Hub und in Finanzen).
+  if (editing) return <div className={rowClass}>{content}</div>;
+  return (
+    <SwipeRow
+      rowClassName={rowClass}
+      commit="delete"
+      actions={[
+        { key: 'edit', icon: 'edit', label: `${item.name} bearbeiten`, onPress: openEdit },
+        { key: 'delete', tone: 'danger', icon: 'trash', label: `${item.name} löschen`, onPress: () => onDelete(item.id) },
+      ]}
+    >
+      {content}
+    </SwipeRow>
   );
 }
 

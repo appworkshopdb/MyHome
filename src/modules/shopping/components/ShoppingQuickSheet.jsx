@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { saveItem, saveList, loadItems, loadTemplates, deleteList } from '../lib/shoData';
 import { STORES, DAY_PARTS } from '../lib/data/stores';
-import { ALL_SUGGESTIONS, UNIT_OPTIONS, getCategory } from '../lib/data/items';
+import { ALL_SUGGESTIONS, CATEGORY_ORDER, UNIT_OPTIONS, getCategory } from '../lib/data/items';
 import { notifyShoppingChanged } from '../../../core/lib/shoppingHandoff';
 import SheetShell from '../../../core/components/SheetShell';
 import { IconEdit, IconTrash } from '../../../core/components/Icons';
@@ -64,6 +64,15 @@ export default function ShoppingQuickSheet({ onClose, onSaved }) {
   const suggestions = input.trim()
     ? ALL_SUGGESTIONS.filter((s) => s.toLowerCase().startsWith(input.trim().toLowerCase())).slice(0, 5)
     : [];
+
+  // Schritt 3: Artikel schon beim Anlegen nach Kategorie sortiert (wie später in der Liste)
+  const catOf = (it) => {
+    const c = it.category || getCategory(it.name);
+    return CATEGORY_ORDER.includes(c) ? c : 'Sonstiges'; // Unbekanntes (z. B. aus alten Vorlagen) fällt nicht heraus
+  };
+  const itemGroups = CATEGORY_ORDER
+    .map((cat) => ({ cat, rows: items.map((it, idx) => ({ it, idx })).filter(({ it }) => catOf(it) === cat) }))
+    .filter((g) => g.rows.length > 0);
 
   function addItem(raw) {
     const n = (raw ?? input).trim();
@@ -313,14 +322,19 @@ export default function ShoppingQuickSheet({ onClose, onSaved }) {
               <div className="wz-empty">Noch keine Artikel. Du kannst auch jetzt speichern und später welche hinzufügen.</div>
             ) : (
               <div>
-                {items.map((it, i) => (
-                  <div className="wz-item" key={`${it.name}-${i}`}>
-                    <i />
-                    <b>{it.name}</b>
-                    {(it.quantity != null || it.unit) && (
-                      <span>{[it.quantity != null ? String(it.quantity).replace('.', ',') : '', it.unit].filter(Boolean).join(' ')}</span>
-                    )}
-                    <button type="button" aria-label={`${it.name} entfernen`} onClick={() => setItems((prev) => prev.filter((_, j) => j !== i))}><Icon name="close" size={null} className="glyph" /></button>
+                {itemGroups.map(({ cat, rows }) => (
+                  <div key={cat}>
+                    <div className="wz-catlabel">{cat}</div>
+                    {rows.map(({ it, idx }) => (
+                      <div className="wz-item" key={`${it.name}-${idx}`}>
+                        <i />
+                        <b>{it.name}</b>
+                        {(it.quantity != null || it.unit) && (
+                          <span>{[it.quantity != null ? String(it.quantity).replace('.', ',') : '', it.unit].filter(Boolean).join(' ')}</span>
+                        )}
+                        <button type="button" aria-label={`${it.name} entfernen`} onClick={() => setItems((prev) => prev.filter((_, j) => j !== idx))}><Icon name="close" size={null} className="glyph" /></button>
+                      </div>
+                    ))}
                   </div>
                 ))}
               </div>

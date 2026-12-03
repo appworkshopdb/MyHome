@@ -39,7 +39,7 @@ Nichts wird ohne bestätigtes Mockup gebaut. Daten und Logik bleiben. Texte und 
 - **Weniger Text:** Titel 1 bis 2 Wörter, keine erklärenden Sätze unter Überschriften; Nebentext nur mit Informationswert (Datum, Anzahl, Ort); Knöpfe ein Verb oder Verb + Objekt; Leerzustand eine Zeile + eine Aktion; Hilfetexte nur bei Fehlern oder wirklich unklaren Eingaben.
 - **Zahl zuerst:** Kennzahlen groß und fett (`number`/`display`), Beschriftung klein darunter.
 - **Seitentypen:** Modul-Startseite = Kopfkarte mit einer Hauptzahl in Modulfarbe, darunter Kacheln (Symbol + ein Wort), darunter Liste. Liste = Symbol links, Titel + Nebentext, Wert rechts als Pille, oben Filter-Chips mit dünnem Rand. Auswertung = Karte je Aussage, dünne Kurven, schlanke Balken, knappe Legende. Formular/Sheet = ein Gedanke pro Schritt, Hauptknopf unten fest. Seitenkopf = Zurück/Profil links, Titel mittig, Suche oder Aktion rechts. Navigation unten = Symbole mit sehr kurzem Label, aktive Seite in Modulfarbe.
-- **Warme Basis** plus **eine Farbfamilie je Modul**: Finanzen Blau, Ernährung Grün, Sport Koralle, Gewohnheiten Gold, Einkauf Violett; Hub-Funktionen neutral. Modulfarbe sparsam (Aktionen, Symbole, Auswahl), große Flächen nur für eine Fokuskarte.
+- **Warme Basis** plus **eine Farbfamilie je Modul**: Finanzen Blau, Ernährung Grün, Sport Koralle, Gewohnheiten Gold, Einkauf Mandarine; Hub-Funktionen neutral. Modulfarbe sparsam (Aktionen, Symbole, Auswahl), große Flächen nur für eine Fokuskarte.
 
 ## 4. Tokens (beschlossen, `design/tokens.json` → `design/tokens.css`)
 

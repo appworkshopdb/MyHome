@@ -957,7 +957,7 @@ html[data-sho-items] .global-fab { display: none; }
 }
 
 /* Laden-Filter und Aktionen als Chips */
-.sho-items-wrap .sho-store-filter { margin-top: 12px; }
+.sho-items-wrap .sho-store-filter { margin-top: 12px; padding: 0; gap: 8px; }
 .sho-items-wrap .sho-action-row { margin: 12px 0 0; }
 
 /* Kategorien als Karten */
@@ -966,12 +966,14 @@ html[data-sho-items] .global-fab { display: none; }
   padding: 0; margin: 18px 6px 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
 }
 .sho-items-wrap .sho-items-list {
-  background: var(--surface-raised); border-radius: var(--r-tile); box-shadow: var(--shadow-card); padding: 4px 16px;
+  background: var(--surface-raised); border-radius: var(--r-tile); box-shadow: var(--shadow-card); padding: 0; overflow: hidden;
 }
 .sho-items-wrap .sho-done-section .sho-items-list { opacity: 0.6; }
 
-.sho-items-wrap .sho-item-row { gap: 12px; min-height: 58px; padding: 9px 0; border-bottom: 1px solid var(--border-hairline); }
-.sho-items-wrap .sho-item-row:last-child { border-bottom: 0; }
+.sho-items-wrap .sho-item-row { gap: 12px; min-height: 58px; padding: 9px 16px; border-bottom: 1px solid var(--border-hairline); }
+/* Zeilen stecken in einem Wisch-Rahmen (.swp): die letzte Zeile der Karte ohne Linie */
+.sho-items-wrap .sho-items-list > .sho-item-row:last-child,
+.sho-items-wrap .sho-items-list > .swp:last-child > .sho-item-row { border-bottom: 0; }
 .sho-items-wrap .sho-item-row.sho-item-done { opacity: 1; } /* Gruppe wird gedimmt, nicht die Zeile doppelt */
 .sho-items-wrap .sho-item-check {
   width: 26px; height: 26px; min-width: 26px; border-radius: 8px; border: 2px solid var(--border-strong);
@@ -982,19 +984,14 @@ html[data-sho-items] .global-fab { display: none; }
 .sho-items-wrap .sho-item-name { font-size: 15px; font-weight: 800; line-height: 1.25; }
 .sho-items-wrap .sho-item-name.done { font-weight: 700; }
 .sho-items-wrap .sho-item-note { font-size: 11px; font-weight: 700; color: var(--text-muted); line-height: 1.35; }
-.sho-items-wrap .sho-item-meta--hint { opacity: 1; font-style: normal; }
 .sho-item-qty {
   flex: none; padding: 4px 11px; border-radius: var(--r-pill); background: var(--m-tint, var(--action-quiet-bg));
   color: var(--m-ink, var(--text-primary)); font-size: 12px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .sho-items-wrap .sho-item-done .sho-item-qty { background: var(--surface-sunken); color: var(--text-muted); }
 
-/* NEU / aufgestockt: Fläche in der Familienfarbe, rund, innerhalb der Karte */
-.sho-items-wrap .sho-item-row.sho-item-fresh {
-  background: var(--m-tint, var(--action-quiet-bg)); border-radius: 18px; border-bottom-color: transparent;
-  margin: 3px -8px; padding-left: 8px; padding-right: 8px;
-}
-.sho-items-wrap .sho-item-row:has(+ .sho-item-fresh) { border-bottom-color: transparent; }
+/* NEU / aufgestockt: Fläche in der Familienfarbe */
+.sho-items-wrap .sho-item-row.sho-item-fresh { background: var(--m-tint, var(--action-quiet-bg)); }
 .sho-items-wrap .sho-item-fresh .sho-item-note { color: var(--m-deep, var(--text-muted)); }
 .sho-items-wrap .sho-item-fresh .sho-item-qty { background: var(--surface-raised); }
 .sho-items-wrap .sho-item-tag { background: var(--m-ac); color: var(--m-on); }

@@ -62,7 +62,7 @@ Die Liste wird von Hand gepflegt und kann hinter dem Code zurückliegen (andere 
 
 **Entwurf vorhanden, vom Nutzer noch nicht bestätigt** (Mockup neu zeigen oder nachfragen):
 - Finanzen · Buchungen (und Offene Posten): blaue Saldo-Karte, Kategorien als Kacheln mit Anteilsbalken.
-- Einkauf · Alle Listen: aktive Liste als violette Karte, weitere Listen als Karten, "Aus Vorlage"-Kachel.
+- Einkauf · Alle Listen: aktive Liste als Karte in der Modulfarbe, weitere Listen als Karten, "Aus Vorlage"-Kachel.
 - Ernährung · Mahlzeiten: grüne Tageskarte, Einträge nach Mahlzeit gruppiert.
 
 **Noch ohne Entwurf**
