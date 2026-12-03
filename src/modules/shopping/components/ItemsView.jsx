@@ -286,22 +286,6 @@ export default function ItemsView({ list, onBack }) {
         </div>
       )}
 
-      {/* Autocomplete */}
-      {suggestionRows(suggestions, items, input).length > 0 && (
-        <div className="sho-suggestions">
-          {suggestionRows(suggestions, items, input).map((s) => (
-            <button
-              key={s}
-              className="sho-suggestion-item"
-              onMouseDown={(e) => { e.preventDefault(); handleAdd(s); }}
-            >
-              {s}
-              {isOnList(items, s) ? <DupTag /> : <span className="sho-suggestion-cat">{getCategory(s)}</span>}
-            </button>
-          ))}
-        </div>
-      )}
-
       {/* Flug-Animation */}
       {flyAnim && <FlyParticle startX={flyAnim.x} startY={flyAnim.y} />}
 
@@ -333,7 +317,7 @@ export default function ItemsView({ list, onBack }) {
             onChange={(e) => setSelectedStore(e.target.value)}
             className="sho-unit-select sho-store-select"
           >
-            <option value="">Laden (optional)</option>
+            <option value="">Laden</option>
             {storeNames.map((n) => <option key={n} value={n}>{n}</option>)}
             {storeNames.length > 0 && <option disabled>──────</option>}
             {STORE_NAMES.filter((n) => !storeNames.includes(n)).map((n) => (
@@ -342,6 +326,21 @@ export default function ItemsView({ list, onBack }) {
           </select>
         </div>
 
+        {/* Vorschläge direkt über dem Eingabefeld */}
+        {suggestionRows(suggestions, items, input).length > 0 && (
+          <div className="sho-suggestions">
+            {suggestionRows(suggestions, items, input).map((s) => (
+              <button
+                key={s}
+                className="sho-suggestion-item"
+                onMouseDown={(e) => { e.preventDefault(); handleAdd(s); }}
+              >
+                {s}
+                {isOnList(items, s) ? <DupTag /> : <span className="sho-suggestion-cat">{getCategory(s)}</span>}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="sho-input-row">
           <input
             ref={inputRef}

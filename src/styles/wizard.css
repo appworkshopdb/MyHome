@@ -537,14 +537,15 @@ textarea.wz-input { height: auto; min-height: 72px; padding: 12px 14px; line-hei
 .wz-empty { padding: 22px 10px; text-align: center; color: var(--text-muted); font-size: 13px; }
 .wz-bar { flex: 0 0 auto; border-top: 1px solid var(--border-hairline); padding: 8px 16px 10px; display: flex; flex-direction: column; gap: 6px; background: var(--surface-page); position: relative; }
 .wz-bar .r1 { display: flex; gap: var(--space-2); }
-.wz-bar .r1 input { width: 84px; text-align: right; min-height: 36px; height: 36px; padding: 4px 8px; font-size: 15px; flex: 0 0 auto; }
-.wz-bar .r1 select { flex: 1; min-width: 0; min-height: 36px; height: 36px; font-size: 14px; padding: 4px 30px 4px 8px; }
+.wz-bar .r1 input { width: 84px; text-align: right; min-height: 36px; height: 36px; padding: 4px 8px; font-size: var(--fs-body); flex: 0 0 auto; }
+.wz-bar .r1 select { flex: 1; min-width: 0; min-height: 36px; height: 36px; font-size: var(--fs-body); padding: 4px 30px 4px 8px; }
 .wz-bar .r2 { display: flex; gap: var(--space-2); }
 .wz-bar .r2 input { flex: 1; min-width: 0; }
 .wz-bar .r2 .btn { min-width: 48px; padding: 0 14px; }
-.wz-sug { position: absolute; left: 0; right: 0; bottom: 100%; background: var(--surface-page); border-top: 1px solid var(--border-hairline); max-height: 170px; overflow-y: auto; z-index: 5; }
-.wz-sug button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 11px 16px; border-bottom: 1px solid var(--border-hairline); font-size: 15px; text-align: left; }
-.wz-sug button small { color: var(--text-muted); font-size: 12px; }
+.wz-sug { background: var(--surface-sunken); border-radius: 12px; max-height: 160px; overflow-y: auto; }
+.wz-sug button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 40px; padding: 6px 12px; border-bottom: 1px solid var(--border-hairline); font-size: var(--fs-small); text-align: left; }
+.wz-sug button:last-child { border-bottom: 0; }
+.wz-sug button small { color: var(--text-muted); font-size: var(--fs-caption); }
 .wz-sug button:hover { background: var(--surface-sunken); }
 
 /* ── Ernährung: nur Ergänzungen zur bestehenden Optik ───────── */

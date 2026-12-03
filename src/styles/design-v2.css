@@ -999,6 +999,8 @@ html[data-sho-items] .global-fab { display: none; }
 /* Bearbeiten-Modus der Zeile (hier steht auch "Löschen") */
 .sho-items-wrap .sho-item-row.sho-item-editing { align-items: flex-start; padding-top: 14px; padding-bottom: 12px; }
 .sho-items-wrap .sho-item-edit { padding: 0; gap: 8px; }
+.sho-items-wrap .sho-item-edit input,
+.sho-items-wrap .sho-item-edit select { font-size: var(--fs-body); } /* 16 px: kein Heranzoomen auf dem iPhone */
 .sho-items-wrap .sho-item-edit-actions { display: flex; align-items: center; gap: 8px; }
 
 /* Eingabeleiste: schwebende Karte über der Navigation */
@@ -1014,17 +1016,19 @@ html[data-sho-items] .global-fab { display: none; }
 .sho-items-wrap .sho-qty-input,
 .sho-items-wrap .sho-unit-select {
   min-height: 34px; border-radius: 12px; background: var(--surface-sunken); border: 1px solid var(--border-hairline);
-  font-size: 12px; font-weight: 700; padding: 0 10px;
+  font-size: var(--fs-body); font-weight: 700; padding: 0 10px; /* 16 px: iOS zoomt Felder darunter beim Antippen heran */
 }
-.sho-items-wrap .sho-input-row input { min-height: 44px; border-radius: 14px; font-size: 14px; font-weight: 700; }
+.sho-items-wrap .sho-input-row input { min-height: 44px; border-radius: 14px; font-size: var(--fs-body); font-weight: 700; }
 .sho-items-wrap .sho-input-row .btn {
   width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%;
   display: grid; place-items: center; background: var(--m-ac, var(--action-primary)); color: var(--m-on, var(--text-on-accent));
 }
-.sho-suggestions {
-  left: 12px; right: 12px; bottom: calc(var(--nav-height) + 138px + env(safe-area-inset-bottom));
-  border: 0; border-radius: 18px; background: var(--surface-raised); box-shadow: var(--shadow-float);
+.sho-items-wrap .sho-suggestions {
+  position: static; max-height: 168px; border: 0; border-radius: 12px; background: var(--surface-sunken);
 }
+.sho-items-wrap .sho-suggestion-item { min-height: 40px; padding: 6px 12px; font-size: var(--fs-small); border-bottom: 1px solid var(--border-hairline); }
+.sho-items-wrap .sho-suggestion-item:last-child { border-bottom: 0; }
+.sho-items-wrap .sho-suggestion-cat { font-size: var(--fs-caption); }
 
 /* ── Einkauf · "Einkauf abschließen" (CompleteListSheet) ─────────────────────
    Sheet liegt per Portal am <body>; die Familienfarbe kommt über --m-* (data-module am <html>). */

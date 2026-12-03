@@ -183,6 +183,18 @@ export default function ShoppingQuickSheet({ onClose, onSaved }) {
         footer={step === 3 ? (
           <>
             <div className="wz-bar">
+              <div className="r1">
+                <input className="wz-input" type="text" inputMode="decimal" placeholder="Menge" aria-label="Menge" value={qty} onChange={(e) => setQty(e.target.value)} />
+                <select className="wz-input" aria-label="Einheit" value={unit} onChange={(e) => setUnit(e.target.value)}>
+                  <option value="">Einheit</option>
+                  {UNIT_OPTIONS.map((u) => <option key={u} value={u}>{u}</option>)}
+                </select>
+                <select className="wz-input" aria-label="Laden für diesen Artikel" value={itemStore} onChange={(e) => setItemStore(e.target.value)} style={{ flex: 1.1 }}>
+                  <option value="">Laden</option>
+                  {storeName && <option value={storeName}>{storeName}</option>}
+                  {Object.values(STORE_GROUPS).flat().filter((n) => n !== storeName).map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </div>
               {suggestionRows(suggestions, items, input).length > 0 && (
                 <div className="wz-sug">
                   {suggestionRows(suggestions, items, input).map((s) => (
@@ -192,18 +204,6 @@ export default function ShoppingQuickSheet({ onClose, onSaved }) {
                   ))}
                 </div>
               )}
-              <div className="r1">
-                <input className="wz-input" type="text" inputMode="decimal" placeholder="Menge" aria-label="Menge" value={qty} onChange={(e) => setQty(e.target.value)} />
-                <select className="wz-input" aria-label="Einheit" value={unit} onChange={(e) => setUnit(e.target.value)}>
-                  <option value="">Einheit</option>
-                  {UNIT_OPTIONS.map((u) => <option key={u} value={u}>{u}</option>)}
-                </select>
-                <select className="wz-input" aria-label="Laden für diesen Artikel" value={itemStore} onChange={(e) => setItemStore(e.target.value)} style={{ flex: 1.1 }}>
-                  <option value="">Laden (optional)</option>
-                  {storeName && <option value={storeName}>{storeName}</option>}
-                  {Object.values(STORE_GROUPS).flat().filter((n) => n !== storeName).map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </div>
               <div className="r2">
                 <input
                   className="wz-input"
