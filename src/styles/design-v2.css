@@ -1613,3 +1613,88 @@ button.cl-row-btn { cursor: pointer; }
   .sd-row .sd-body { flex: 1 1 96px; }
 }
 .spo-year-select { padding-right: 24px; background-repeat: no-repeat; background-position: right 4px center; background-size: 14px; }
+
+/* ── Wischen: Zeile nach links ziehen zeigt Knöpfe dahinter (SwipeRow.jsx) ─────────── */
+.swp {
+  --swp-w:    128px; /* setzt SwipeRow.jsx aus der Zahl der Knöpfe */
+  position:   relative;
+  overflow:   hidden;
+  touch-action: pan-y;
+  user-select:  none;
+  -webkit-user-select: none;
+}
+.swp-acts {
+  position:        absolute;
+  inset:           0 0 0 auto;
+  width:           var(--swp-w);
+  display:         flex;
+  align-items:     center;
+  justify-content: flex-end;
+  gap:             6px;
+  padding-right:   8px;
+}
+.swp-act {
+  width:         54px;
+  height:        46px;
+  border:        0;
+  padding:       0;
+  border-radius: var(--r-xl);
+  display:       grid;
+  place-items:   center;
+  cursor:        pointer;
+}
+.swp-act .glyph { width: 1.4em; height: 1.4em; }
+.swp-act--neutral { background: color-mix(in srgb, var(--text-primary) 14%, var(--surface-sunken)); color: var(--text-primary); }
+.swp-act--ok      { background: var(--t-ac); color: var(--t-on); }
+.swp-act--danger  { background: var(--status-critical-bg); color: var(--status-critical); }
+.swp-row {
+  position:   relative;
+  z-index:    1;
+  background: var(--swp-bg, var(--surface-raised)); /* deckt die Knöpfe zu, solange die Zeile zu ist */
+  transform:  translateX(var(--x, 0px));
+  transition: transform var(--motion-calm);
+}
+.swp.drag .swp-row { transition: none; }
+
+/* Finanz-Zeilen, die vorher direkt in ihrer Liste standen: Trennlinien jetzt am Wrapper ausrichten */
+.swp > .swp-row.fin-row { border-bottom: 1px solid var(--border-hairline); }
+.swp:last-child > .swp-row.fin-row { border-bottom: 0; }
+
+/* ── Termine im Tagesplan: einzelne Karten, Kalenderfarbe links ── */
+.dayplan-events { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.dayplan-ev { --cal: var(--text-muted); border-radius: var(--r-xl); }
+.dayplan-ev .swp-acts { padding-right: 2px; }
+.dayplan-ev-row {
+  --swp-bg:      var(--surface-sunken);
+  display:       flex;
+  align-items:   center;
+  gap:           12px;
+  min-height:    54px;
+  padding:       0 14px 0 18px;
+  border:        1px solid var(--border-hairline);
+  border-radius: var(--r-xl);
+  box-shadow:    inset 5px 0 0 var(--cal); /* Farbe des Kalenders, links */
+  cursor:        grab;
+}
+.dayplan-ev.drag .dayplan-ev-row { cursor: grabbing; }
+.dayplan-ev .dayplan-time { min-width: 52px; }
+.dayplan-ev .dayplan-row-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dayplan-ev.done .dayplan-row-title { text-decoration: line-through; color: var(--text-muted); }
+.dayplan-ev.done .dayplan-time { opacity: 0.6; }
+
+/* Erledigte Aufgaben: nur der Inhalt wird gedämpft, die Zeile bleibt deckend (sonst scheinen die Wisch-Knöpfe durch) */
+.swp-row.hub-todo-row.done { opacity: 1; }
+.swp-row.hub-todo-row.done > * { opacity: 0.45; }
+
+/* ── Aufgaben als einzelne Karten wie die Termine (Hub-Karte und Aufgabenansicht) ── */
+.hub-task-card > .swp { margin: 0 10px 8px; border-radius: var(--r-xl); }
+.hub-todo-list { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.hub-todo-list > .swp { border-radius: var(--r-xl); }
+.swp-row.hub-task-row,
+.swp-row.hub-todo-row {
+  --swp-bg:      var(--surface-sunken);
+  border:        1px solid var(--border-hairline);
+  border-radius: var(--r-xl);
+  padding:       0 14px;
+  min-height:    54px;
+}

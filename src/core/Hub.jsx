@@ -6,7 +6,9 @@ import EyeToggle from './components/EyeToggle';
 import Money from './components/Money';
 import { getSupabase } from './lib/supabaseClient';
 import { getTodos, toggleTodo, deleteTodo } from './lib/todoData';
-import { getCalendarEvents } from './lib/calendarData';
+import { getCalendarEvents, setEventDone } from './lib/calendarData';
+import { getGoogleCalendars } from './lib/googleCalendar';
+import { GOOGLE_FALLBACK_COLOR } from './lib/calendarUtils';
 import { buildDayPlan, setWorkoutDone, setEntryPaid } from './lib/dayPlan';
 import { useGamificationStore } from './lib/gamificationStore.js';
 import { openAmount, isOpenExpense } from './lib/paymentParts';
@@ -20,6 +22,7 @@ import AvailableCard from './components/AvailableCard';
 import AreaList from './components/AreaList';
 import AreaRow from './components/AreaRow';
 import TodoSheet from './components/TodoSheet';
+import SwipeRow from './components/SwipeRow';
 import HubCalendar from './components/HubCalendar'; // ⚠️ von bereich 'kalender' abgelöst durch CalendarView (Tag/Woche/Monat) — Datei bewusst nicht gelöscht, falls die Wochenstreifen-Optik nochmal gebraucht wird (analog ModuleTabs.jsx)
 import CalendarView from './components/CalendarView';
 import { fb } from './lib/feedback';
@@ -73,6 +76,19 @@ const BEREICH_TITEL = {
   aufgaben:     'Aufgaben',
   kalender:     'Diese Woche',
 };
+
+// Erledigte Aufgaben: die zuletzt erledigte steht oben, behalten werden nur die letzten 10;
+// ältere werden gelöscht (Soft-Delete), sobald neue dazukommen.
+const KEEP_DONE = 10;
+const doneTime = (t) => (t.done_at ? Date.parse(t.done_at) || 0 : 0);
+function doneNewestFirst(list) {
+  return list.filter((t) => t.done).sort((a, b) => doneTime(b) - doneTime(a));
+}
+function splitDone(list) {
+  const excess = doneNewestFirst(list).slice(KEEP_DONE);
+  const ids = new Set(excess.map((t) => t.id));
+  return { kept: list.filter((t) => !ids.has(t.id)), excess };
+}
 
 function formatDueDate(dueDateStr, todayStr) {
   if (!dueDateStr) return null;
@@ -191,13 +207,34 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   const [editTodo, setEditTodo]     = useState(null);
   const [todoView, setTodoView]     = useState('alle');
   const [events, setEvents]         = useState([]);
+  const [calColors, setCalColors]   = useState({}); // google_calendar_id → Farbe (Streifen an den Terminen im Tagesplan)
+  const [calDetail, setCalDetail]   = useState(null); // Termin, dessen Detailansicht der Kalender beim Öffnen zeigt
 
   // Heutige Termine separat und fehlertolerant: ein Kalenderfehler darf
   // den Hub nicht in den Fehlerzustand schicken.
   useEffect(() => {
     const t = habTodayStr();
     getCalendarEvents(t, t).then((m) => setEvents(m[t] ?? [])).catch(() => {});
+    getGoogleCalendars()
+      .then((list) => setCalColors(Object.fromEntries(list.map((c) => [c.google_calendar_id, c.color || GOOGLE_FALLBACK_COLOR]))))
+      .catch(() => {}); // ohne Liste bekommen die Termine die Ersatzfarbe
   }, []);
+
+  // Termin im Tagesplan abhaken (Spalte calendar_events.done), optimistisch.
+  async function handleToggleEvent(ev) {
+    const next = !ev.done;
+    const setDone = (v) => setEvents((prev) => prev.map((e) => (e.id === ev.id ? { ...e, done: v } : e)));
+    setDone(next);
+    if (next) fb.todoCheck();
+    try { await setEventDone(ev.id, next); }
+    catch (e) { console.error('[Hub] Termin abhaken fehlgeschlagen:', e); setDone(!next); }
+  }
+
+  // "Bearbeiten" am Termin: Kalender öffnen, direkt mit der Detailansicht des Eintrags.
+  function openEventInCalendar(ev) {
+    setCalDetail(ev);
+    setBereich('kalender');
+  }
 
   // Ernährungsstand von heute (Tagesplan). Fehlertolerant wie die Termine: bei
   // einem Fehler (z. B. Tabelle noch nicht migriert) fehlt nur der Block.
@@ -239,8 +276,10 @@ export default function Hub({ onOpenModule, hasWarnings }) {
       setExpense(exp);
       setTodaySport(sport);
       setOpenPosten(posten);
-      setTodos(todoList);
-      writeCache({ income: inc, expense: exp, stand: verfuegbar, todaySport: sport, openPosten: posten, todos: todoList });
+      const { kept: todosKept, excess: todosAlt } = splitDone(todoList);
+      todosAlt.forEach((t) => deleteTodo(t.id).catch(() => {}));
+      setTodos(todosKept);
+      writeCache({ income: inc, expense: exp, stand: verfuegbar, todaySport: sport, openPosten: posten, todos: todosKept });
       setCacheZeit(null);
       setStatus(inc > 0 || exp > 0 || sport.length > 0 || todoList.length > 0 ? 'daten' : 'leer');
     } catch (e) {
@@ -319,7 +358,9 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   async function handleToggleTodo(id, currentDone) {
     const next = !currentDone;
     const updatedTodos = todos.map((t) => t.id === id ? { ...t, done: next, done_at: next ? new Date().toISOString() : null } : t);
-    setTodos(updatedTodos);
+    const { kept, excess } = splitDone(updatedTodos);
+    setTodos(kept);
+    excess.forEach((t) => deleteTodo(t.id).catch(() => {}));
     if (!currentDone) {
       const offeneNachToggle = updatedTodos.filter((t) => !t.done);
       if (offeneNachToggle.length === 0) {
@@ -376,6 +417,18 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   }
 
 
+  // Wisch-Knöpfe einer Aufgabe: Bearbeiten (TodoSheet), Erledigt / Wiederherstellen, Löschen.
+  // Der zweite Wisch löst Erledigt aus (nicht Löschen).
+  function todoActions(todo) {
+    return [
+      { key: 'edit', icon: 'edit', label: `${todo.title} bearbeiten`, onPress: () => openEditTodo(todo) },
+      { key: 'ok', tone: 'ok', icon: todo.done ? 'restore' : 'check',
+        label: todo.done ? `${todo.title} wiederherstellen` : `${todo.title} als erledigt markieren`,
+        onPress: () => handleToggleTodo(todo.id, todo.done) },
+      { key: 'del', tone: 'danger', icon: 'trash', label: `${todo.title} löschen`, onPress: () => handleDeleteTodo(todo.id) },
+    ];
+  }
+
   async function handleDeleteTodo(id) {
     setTodos((prev) => prev.filter((t) => t.id !== id));
     try { await deleteTodo(id); }
@@ -408,7 +461,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   ));
   const todosAlle     = todos.filter((t) => !t.done);
   const todosWichtig  = todos.filter((t) => !t.done && t.priority);
-  const todosErledigt = todos.filter((t) => t.done);
+  const todosErledigt = doneNewestFirst(todos);
   const visibleTodos =
     todoView === 'heute'    ? todosHeute   :
     todoView === 'wichtig'  ? todosWichtig :
@@ -426,7 +479,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
 
 
   const dayPlan = buildDayPlan({
-    todos, habits: habHabits, habEntries, workouts: todaySport, events, openPosten, today: todayStr,
+    habits: habHabits, habEntries, workouts: todaySport, events, calColors, openPosten, today: todayStr,
   });
 
   // ---- Ladestate ----
@@ -476,9 +529,9 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   if (bereich === 'kalender') {
     return (
       <>
-        <ModuleTopBar onBack={() => setBereich(null)} title={BEREICH_TITEL.kalender} hasWarnings={hasWarnings} />
+        <ModuleTopBar onBack={() => { setBereich(null); setCalDetail(null); }} title={BEREICH_TITEL.kalender} hasWarnings={hasWarnings} />
         <div className="hub with-topbar-space">
-          <CalendarView session={session} todos={todos} onToggleTodo={handleToggleTodo} onEditTodo={openEditTodo} />
+          <CalendarView session={session} initialDetail={calDetail} todos={todos} onToggleTodo={handleToggleTodo} onEditTodo={openEditTodo} />
         </div>
 
         {todoSheet && (
@@ -534,7 +587,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
           {todoView !== 'erledigt' && (
             <div className="hub-todo-list">
               {visibleTodos.map((todo) => (
-                <div key={todo.id} className="hub-todo-row">
+                <SwipeRow key={todo.id} rowClassName="hub-todo-row" actions={todoActions(todo)} commit="ok">
                   <button
                     className={`hub-todo-check ${todo.done ? 'checked' : ''}`}
                     onClick={() => handleToggleTodo(todo.id, todo.done)}
@@ -553,12 +606,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                       </span>
                     )}
                   </div>
-                  <button
-                    className="hub-todo-delete"
-                    onClick={() => handleDeleteTodo(todo.id)}
-                    aria-label="Löschen"
-                  ><Icon name="close" size={null} className="glyph" /></button>
-                </div>
+                </SwipeRow>
               ))}
             </div>
           )}
@@ -569,7 +617,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                 <div className="hub-todo-empty">Noch nichts erledigt.</div>
               ) : (
                 todosErledigt.map((todo) => (
-                  <div key={todo.id} className="hub-todo-row done">
+                  <SwipeRow key={todo.id} rowClassName="hub-todo-row done" actions={todoActions(todo)} commit="ok">
                     <button
                       className="hub-todo-check checked"
                       onClick={() => handleToggleTodo(todo.id, todo.done)}
@@ -581,12 +629,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                         <span className="hub-todo-meta">{formatDueDate(todo.due_date, todayStr)}</span>
                       )}
                     </div>
-                    <button
-                      className="hub-todo-delete"
-                      onClick={() => handleDeleteTodo(todo.id)}
-                      aria-label="Löschen"
-                    ><Icon name="close" size={null} className="glyph" /></button>
-                  </div>
+                  </SwipeRow>
                 ))
               )}
             </div>
@@ -627,10 +670,11 @@ export default function Hub({ onOpenModule, hasWarnings }) {
             <section className="page-section">
               <DayPlanSection
                 plan={dayPlan}
-                onToggleTodo={handleToggleTodo}
                 onToggleWorkout={handleToggleWorkout}
                 onToggleHabit={handleToggleHabit}
                 onPayPosten={handlePayPosten}
+                onToggleEvent={handleToggleEvent}
+                onEditEvent={openEventInCalendar}
                 onOpenFinance={() => onOpenModule('finance/offen')}
                 hideAmounts={hideAmounts}
               />
@@ -677,7 +721,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                   const label = todoStatus(todo, todayStr);
                   const kritisch = Boolean(todo.due_date && todo.due_date < todayStr);
                   return (
-                    <div key={todo.id} className="hub-task-row">
+                    <SwipeRow key={todo.id} rowClassName="hub-task-row" actions={todoActions(todo)} commit="ok">
                       <button
                         className="hub-task-check"
                         onClick={() => handleToggleTodo(todo.id, todo.done)}
@@ -691,7 +735,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                           {label}
                         </span>
                       )}
-                    </div>
+                    </SwipeRow>
                   );
                 })}
                 <button className="hub-task-row hub-task-add" onClick={openNewTodo}>

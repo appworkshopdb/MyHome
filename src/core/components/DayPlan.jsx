@@ -1,6 +1,7 @@
 import Money from './Money';
 import MacroDial, { hasMacroDial } from './MacroDial';
 import Icon from './Icon';
+import SwipeRow from './SwipeRow';
 import MealIcon from './MealIcon';
 
 // Tagesplan im Hub: DayPlanSection (der Plan selbst, abhakbar, immer sichtbar). Abhaken läuft über die
@@ -85,7 +86,25 @@ export function NutritionBlock({ data, onOpen, label = 'Ernährung', hideOpen = 
   );
 }
 
-export function DayPlanSection({ plan, onToggleTodo, onToggleWorkout, onToggleHabit, onPayPosten, onOpenFinance, hideAmounts = false }) {
+// Ein Termin als eigene Karte (Wischen: Bearbeiten / Erledigt, siehe SwipeRow). Bearbeiten öffnet
+// den Termin im Kalender, Erledigt (auch der zweite Wisch) hakt ihn ab bzw. öffnet ihn wieder.
+// Der Streifen links trägt die Farbe des Kalenders.
+function EventRow({ e, onToggle, onEdit }) {
+  const actions = [
+    { key: 'edit', label: `${e.title} bearbeiten`, icon: 'edit', onPress: () => onEdit(e.ev) },
+    { key: 'ok', tone: 'ok', icon: e.done ? 'restore' : 'check',
+      label: e.done ? `${e.title} wieder öffnen` : `${e.title} als erledigt markieren`, onPress: () => onToggle(e.ev) },
+  ];
+  return (
+    <SwipeRow actions={actions} className={`dayplan-ev ${e.done ? 'done' : ''}`} rowClassName="dayplan-ev-row"
+      cssVars={{ '--cal': e.color }} focusable>
+      <span className="dayplan-time">{e.time ?? 'ganztägig'}</span>
+      <span className="dayplan-row-title">{e.title}</span>
+    </SwipeRow>
+  );
+}
+
+export function DayPlanSection({ plan, onToggleWorkout, onToggleHabit, onPayPosten, onToggleEvent, onEditEvent, onOpenFinance, hideAmounts = false }) {
   const pct = plan.total > 0 ? plan.done / plan.total : 0;
   // Erstes noch offenes Training: eigener "Als Nächstes"-Block mit Erledigt-Knopf,
   // gleiche Aktion wie das Häkchen in der Liste (onToggleWorkout).
@@ -145,28 +164,18 @@ export function DayPlanSection({ plan, onToggleTodo, onToggleWorkout, onToggleHa
       {plan.isEmpty && <div className="dayplan-empty">Heute steht nichts an — freier Tag.</div>}
 
       {plan.events.length > 0 && (
-        <div className="dayplan-list dayplan-list--events">
+        <div className="dayplan-events">
           {plan.events.map((e) => (
-            <div key={e.id} className="dayplan-row">
-              <span className="dayplan-time">{e.time ?? 'ganztägig'}</span>
-              <span className="dayplan-row-body"><span className="dayplan-row-title">{e.title}</span></span>
-              <span className="dayplan-chip tone-n">Termin</span>
-            </div>
+            <EventRow key={e.id} e={e} onToggle={onToggleEvent} onEdit={onEditEvent} />
           ))}
         </div>
       )}
 
-      {(workouts.length > 0 || plan.todos.length > 0 || plan.habits.length > 0 || plan.posten.length > 0) && (
+      {(workouts.length > 0 || plan.habits.length > 0 || plan.posten.length > 0) && (
         <div className="dayplan-list">
           {workouts.map((w) => (
             <Row key={w.id} done={w.done} icon="💪" title={w.title} family="sport" tag="Training"
               onToggle={() => onToggleWorkout(w.workout)} />
-          ))}
-
-          {plan.todos.map((t) => (
-            <Row key={t.id} done={t.done} title={t.title} family="n" tag="Aufgabe"
-              sub={t.overdue ? 'überfällig' : t.priority ? 'Wichtig' : null} critical={t.overdue}
-              onToggle={() => onToggleTodo(t.id, t.done)} />
           ))}
 
           {plan.habits.map((h) => (

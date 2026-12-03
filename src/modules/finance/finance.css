@@ -329,13 +329,6 @@
 .fin-donut-lg-v { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); }
 .fin-donut-lg-v b { font-size: var(--fs-small); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fin-donut-lg-v em { font-style: normal; font-size: var(--fs-meta); font-weight: 800; color: var(--text-muted); text-align: right; white-space: nowrap; }
-.fin-donut-foot { margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--border-hairline); }
-.fin-donut-foot-h { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-meta); font-weight: 600; color: var(--text-muted); }
-.fin-donut-foot-h b { color: var(--text-primary); font-weight: 800; }
-.fin-donut-over { color: var(--status-critical); font-weight: 800; }
-.fin-donut-meter { height: 6px; margin-top: var(--sp-2); border-radius: var(--r-pill); background: var(--data-track); overflow: hidden; }
-.fin-donut-meter i { display: block; height: 100%; border-radius: var(--r-pill); background: var(--mod-fin-c1); }
-.fin-donut-meter i.fin-donut-meter-over { background: var(--status-critical); }
 @media (max-width: 340px) {
   .fin-donut-top { flex-direction: column; align-items: stretch; }
   .fin-donut-ring { align-self: center; }
@@ -360,3 +353,20 @@
 .fin-u-f16 { font-size:max(16px,1rem); }
 .fin-u-mt3 { margin-top:var(--space-3); }
 .fin-u-mut-m2 { color:var(--text-muted); margin-top:var(--space-2); }
+
+/* Offen aus früheren Monaten: abgesetzter Block unter den Posten des Monats */
+.fin-offen-prev { margin-top: var(--sp-6); }
+.fin-offen-prev-h { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); margin: 0 var(--sp-2) var(--sp-2); font-size: var(--fs-meta); font-weight: 600; color: var(--text-muted); }
+.fin-offen-prev-h > b { font-size: var(--fs-caption); font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.fin-offen-prev-h span b { font-weight: 800; }
+.fin-offen-empty--cur { padding: var(--sp-4) 0; }
+
+/* Einnahmen: frühere Monate eingeklappt */
+.inc-prevtog { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 52px; margin-top: var(--sp-3); padding: 0 var(--sp-4); border: 1px solid var(--border-hairline); border-radius: var(--rad-xl); background: var(--surface-raised); box-shadow: var(--shadow-card); color: var(--text-primary); text-align: left; cursor: pointer; font: inherit; }
+.inc-prevtog span { flex: 1; font-size: var(--fs-small); font-weight: 800; }
+.inc-prevtog em { font-style: normal; font-size: var(--fs-meta); font-weight: 800; color: var(--text-muted); }
+.inc-prevtog i { font-style: normal; color: var(--text-muted); font-weight: 700; transition: transform .15s; }
+.inc-prevtog[aria-expanded="true"] i { transform: rotate(90deg); }
+.inc-prev { margin-top: var(--sp-3); }
+.inc-prev-h { display: flex; justify-content: space-between; align-items: baseline; margin: 0 var(--sp-2) var(--sp-2); font-size: var(--fs-meta); font-weight: 600; color: var(--text-muted); }
+.inc-prev-h b { font-size: var(--fs-caption); font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
