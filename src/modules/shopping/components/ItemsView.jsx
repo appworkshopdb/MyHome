@@ -6,12 +6,12 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   loadItems, saveItem, toggleItemDone, deleteItem, resetAllItems,
 } from '../lib/shoData.js';
-import { ALL_SUGGESTIONS, CATEGORY_ORDER, STORE_NAMES, UNIT_OPTIONS, getCategory, isOnList } from '../lib/data/items.js';
+import { ALL_SUGGESTIONS, CATEGORY_ORDER, STORE_NAMES, UNIT_OPTIONS, getCategory, isOnList, suggestionRows } from '../lib/data/items.js';
 import { takeFreshItems } from '../../../core/lib/shoppingHandoff.js';
 import { fb } from '../../../core/lib/feedback';
 import { useUi } from '../../../core/lib/UiContext';
 import CompleteListSheet from './CompleteListSheet.jsx';
-import DupHint from './DupHint.jsx';
+import DupTag from './DupTag.jsx';
 import Icon from '../../../core/components/Icon.jsx';
 import SwipeRow from '../../../core/components/SwipeRow.jsx';
 import { SkeletonList, Button, ErrorState, EmptyState, FilterChip } from '../../../core/components/ui';
@@ -287,16 +287,16 @@ export default function ItemsView({ list, onBack }) {
       )}
 
       {/* Autocomplete */}
-      {suggestions.length > 0 && (
+      {suggestionRows(suggestions, items, input).length > 0 && (
         <div className="sho-suggestions">
-          {suggestions.map((s) => (
+          {suggestionRows(suggestions, items, input).map((s) => (
             <button
               key={s}
               className="sho-suggestion-item"
               onMouseDown={(e) => { e.preventDefault(); handleAdd(s); }}
             >
               {s}
-              <span className="sho-suggestion-cat">{isOnList(items, s) ? 'schon auf der Liste' : getCategory(s)}</span>
+              {isOnList(items, s) ? <DupTag /> : <span className="sho-suggestion-cat">{getCategory(s)}</span>}
             </button>
           ))}
         </div>
@@ -342,7 +342,6 @@ export default function ItemsView({ list, onBack }) {
           </select>
         </div>
 
-        {isOnList(items, input) && <DupHint />}
         <div className="sho-input-row">
           <input
             ref={inputRef}

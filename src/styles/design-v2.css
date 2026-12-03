@@ -1818,5 +1818,5 @@ button.cl-row-btn { cursor: pointer; }
 .calview-add-fab:active { transform: scale(0.95); }
 .calview-add-fab .glyph { width: 26px; height: 26px; }
 
-/* Einkauf: Hinweis "Steht schon auf der Liste" über der Eingabeleiste (Liste und Anlege-Wizard) */
-.sho-dup { display: flex; align-items: center; gap: 6px; margin: 0 4px 8px; font-size: var(--fs-caption); font-weight: 800; color: var(--m-deep, var(--text-muted)); }
+/* Einkauf: Kennzeichnung "Schon aufgeschrieben" in der Vorschlagszeile (Liste und Anlege-Wizard) */
+.sho-dup { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; margin-left: 8px; font-size: var(--fs-small); font-weight: 900; color: var(--m-deep, var(--text-primary)); }

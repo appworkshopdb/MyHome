@@ -138,6 +138,15 @@ export function isOnList(items, name) {
   return n.length > 0 && items.some((i) => (i.name || '').trim().toLowerCase() === n);
 }
 
+// Zeilen unter dem Eingabefeld: Vorschläge, und steht der getippte Name schon in der Liste,
+// aber nicht unter den Vorschlägen, kommt er als eigene Zeile obenauf (trägt dann den Hinweis).
+export function suggestionRows(suggestions, items, input) {
+  const typed = (input || '').trim();
+  if (!isOnList(items, typed)) return suggestions;
+  if (suggestions.some((s) => s.toLowerCase() === typed.toLowerCase())) return suggestions;
+  return [typed, ...suggestions];
+}
+
 export const STORE_NAMES = [
   'Aldi Nord','Aldi Süd','Lidl','Penny','Netto Marken-Discount','Netto (Edeka)','Norma',
   'REWE','Edeka','Tegut','Hit','Kaufland','Globus',

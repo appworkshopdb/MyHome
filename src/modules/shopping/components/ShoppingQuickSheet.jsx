@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { saveItem, saveList, loadItems, loadTemplates, deleteList } from '../lib/shoData';
 import { STORES, DAY_PARTS } from '../lib/data/stores';
-import { ALL_SUGGESTIONS, CATEGORY_ORDER, UNIT_OPTIONS, getCategory, isOnList } from '../lib/data/items';
+import { ALL_SUGGESTIONS, CATEGORY_ORDER, UNIT_OPTIONS, getCategory, isOnList, suggestionRows } from '../lib/data/items';
 import { notifyShoppingChanged } from '../../../core/lib/shoppingHandoff';
-import DupHint from './DupHint';
+import DupTag from './DupTag';
 import SheetShell from '../../../core/components/SheetShell';
 import { IconEdit, IconTrash } from '../../../core/components/Icons';
 import { DateButton, IconDropdown, WizardFoot, WizardFrame, missingHint } from '../../../core/components/wizard/WizardKit';
@@ -183,11 +183,11 @@ export default function ShoppingQuickSheet({ onClose, onSaved }) {
         footer={step === 3 ? (
           <>
             <div className="wz-bar">
-              {suggestions.length > 0 && (
+              {suggestionRows(suggestions, items, input).length > 0 && (
                 <div className="wz-sug">
-                  {suggestions.map((s) => (
+                  {suggestionRows(suggestions, items, input).map((s) => (
                     <button key={s} type="button" onMouseDown={(e) => { e.preventDefault(); addItem(s); }}>
-                      {s}<small>{isOnList(items, s) ? 'schon auf der Liste' : getCategory(s)}</small>
+                      {s}{isOnList(items, s) ? <DupTag /> : <small>{getCategory(s)}</small>}
                     </button>
                   ))}
                 </div>
@@ -204,7 +204,6 @@ export default function ShoppingQuickSheet({ onClose, onSaved }) {
                   {Object.values(STORE_GROUPS).flat().filter((n) => n !== storeName).map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
               </div>
-              {isOnList(items, input) && <DupHint />}
               <div className="r2">
                 <input
                   className="wz-input"
