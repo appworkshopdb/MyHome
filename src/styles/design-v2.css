@@ -1835,7 +1835,7 @@ button.cl-row-btn { cursor: pointer; }
 .sho-fl-lists { display: grid; gap: 8px; }
 .sho-fl-row {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 14px; text-align: left;
-  border: 0; border-radius: var(--rad-xl, 20px); background: var(--surface-raised); box-shadow: inset 0 0 0 1.5px var(--border-hairline);
+  border: 0; border-radius: var(--rad-xl); background: var(--surface-raised); box-shadow: inset 0 0 0 1.5px var(--border-hairline);
   font: inherit; color: var(--text-primary); cursor: pointer;
 }
 .sho-fl-row.is-on { background: var(--m-tint); box-shadow: inset 0 0 0 1.5px var(--m-ac); color: var(--m-ink); }
