@@ -527,7 +527,7 @@ textarea.wz-input { height: auto; min-height: 72px; padding: 12px 14px; line-hei
 .wz-listpill { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--r-lg); background: var(--surface-sunken); margin-bottom: 6px; font-weight: 700; }
 .wz-listpill small { display: block; color: var(--text-muted); font-weight: 600; font-size: 12px; }
 .wz-listpill .big { font-size: 26px; }
-.wz-catlabel { margin: 14px 2px 0; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.wz-catlabel { margin: 14px 2px 0; font-size: var(--fs-caption); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 .wz-item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border-hairline); }
 .wz-item i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); flex: 0 0 auto; }
 .wz-item b { font-weight: 700; font-size: 15px; }
