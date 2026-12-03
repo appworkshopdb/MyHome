@@ -64,6 +64,11 @@ function MonthSelect({ value, onChange, label }) {
 
 // Inspektion: statt "fällig am" trägt man die letzte Inspektion (Datum, Kilometerstand) und das
 // Intervall ein. Die nächste ergibt sich daraus: Kilometerstand + Intervall (und Datum + Monate).
+// Inspektion und Ölwechsel: "letzte(r) …" statt "fällig am"
+const LAST_KINDS = {
+  inspektion: { last: 'Letzte Inspektion', next: 'Nächste Inspektion', after: 'Nächste Inspektion nach' },
+  oel: { last: 'Letzter Ölwechsel', next: 'Nächster Ölwechsel', after: 'Nächster Ölwechsel nach' },
+};
 const INSPECTION_DEFAULT = { last: '', lastKm: '', ikm: '15000', months: '12' };
 function inspectionNext(v) {
   const lastKm = intOrNull(v.lastKm); const ikm = intOrNull(v.ikm); const months = intOrNull(v.months);
@@ -82,17 +87,18 @@ function inspectionFromDeadline(d) {
     months: d?.interval_months != null ? String(d.interval_months) : '12',
   };
 }
-function InspectionFields({ value, onChange }) {
+function InspectionFields({ kind, value, onChange }) {
+  const t = LAST_KINDS[kind];
   const set = (patch) => onChange({ ...value, ...patch });
   const next = inspectionNext(value);
   return (
     <>
       <div className="veh-two">
-        <div><div className="wz-lbl">Letzte Inspektion</div><DateButton value={value.last} onChange={(last) => set({ last })} optional placeholder="Datum" label="Letzte Inspektion" /></div>
+        <div><div className="wz-lbl">{t.last}</div><DateButton value={value.last} onChange={(last) => set({ last })} optional placeholder="Datum" label={t.last} /></div>
         <div><label className="wz-lbl" htmlFor="in-km">Kilometerstand dabei</label>
           <input id="in-km" className="wz-input" inputMode="numeric" value={value.lastKm} onChange={(e) => set({ lastKm: e.target.value.replace(/\D/g, '').slice(0, 7) })} placeholder="45000" autoComplete="off" /></div>
       </div>
-      <div className="wz-lbl">Nächste Inspektion nach</div>
+      <div className="wz-lbl">{t.after}</div>
       <div className="veh-two">
         <div><label className="rf-hint" htmlFor="in-ikm">… km</label>
           <input id="in-ikm" className="wz-input" inputMode="numeric" value={value.ikm} onChange={(e) => set({ ikm: e.target.value.replace(/\D/g, '').slice(0, 6) })} placeholder="15000" autoComplete="off" /></div>
@@ -101,8 +107,8 @@ function InspectionFields({ value, onChange }) {
       </div>
       <div className="rf-hint">
         {next.due_km != null || next.due_date
-          ? `Nächste Inspektion: ${[next.due_km != null ? `bei ${fmtKm(next.due_km)}` : null, next.due_date ? `spätestens ${fmtDateDe(next.due_date)}` : null].filter(Boolean).join(' oder ')}`
-          : 'Trage Datum oder Kilometerstand der letzten Inspektion ein, dann rechne ich die nächste aus.'}
+          ? `${t.next}: ${[next.due_km != null ? `bei ${fmtKm(next.due_km)}` : null, next.due_date ? `spätestens ${fmtDateDe(next.due_date)}` : null].filter(Boolean).join(' oder ')}`
+          : `Trage Datum oder Kilometerstand ein (${t.last.toLowerCase()}), dann rechne ich die nächste aus.`}
       </div>
     </>
   );
@@ -146,7 +152,7 @@ export function VehicleWizard({ onClose, onSaved, editVehicle = null, showToast 
   const [tire, setTire] = useState(editVehicle?.tire_type || '');
   const [km, setKm] = useState('');
   // Schritt 2: die vier Fristen, vorgeschlagen und ausschaltbar
-  const [dl, setDl] = useState(() => Object.fromEntries(DEADLINE_ORDER.map((k) => [k, k === 'inspektion' ? { on: true, ...INSPECTION_DEFAULT } : { on: true, date: '' }])));
+  const [dl, setDl] = useState(() => Object.fromEntries(DEADLINE_ORDER.map((k) => [k, LAST_KINDS[k] ? { on: true, ...INSPECTION_DEFAULT } : { on: true, date: '' }])));
   const [busy, setBusy] = useState(false);
 
   const nameOk = name.trim().length > 0;
@@ -167,7 +173,7 @@ export function VehicleWizard({ onClose, onSaved, editVehicle = null, showToast 
         for (const k of DEADLINE_ORDER) {
           if (!dl[k].on) continue;
           const kind = DEADLINE_KINDS[k];
-          if (k === 'inspektion') {
+          if (LAST_KINDS[k]) {
             if (!inspectionValid(dl[k])) continue;
             await saveDeadline({ vehicle_id: v.id, kind: k, ...inspectionNext(dl[k]) });
             continue;
@@ -242,9 +248,9 @@ export function VehicleWizard({ onClose, onSaved, editVehicle = null, showToast 
                 <Switch label={DEADLINE_KINDS[k].label} on={dl[k].on} onChange={(on) => setDl((s) => ({ ...s, [k]: { ...s[k], on } }))} />
                 {dl[k].on && (
                   <>
-                    {k !== 'inspektion' && <div className="wz-lbl">{k === 'tuev' ? 'Fällig im Monat' : 'Fällig am'}</div>}
-                    {k === 'inspektion'
-                      ? <InspectionFields value={dl[k]} onChange={(v) => setDl((s) => ({ ...s, [k]: { ...s[k], ...v } }))} />
+                    {!LAST_KINDS[k] && <div className="wz-lbl">{k === 'tuev' ? 'Fällig im Monat' : 'Fällig am'}</div>}
+                    {LAST_KINDS[k]
+                      ? <InspectionFields kind={k} value={dl[k]} onChange={(v) => setDl((s) => ({ ...s, [k]: { ...s[k], ...v } }))} />
                       : k === 'tuev'
                       ? <MonthSelect value={dl[k].date} onChange={(date) => setDl((s) => ({ ...s, [k]: { ...s[k], date } }))} label="TÜV / HU fällig im" />
                       : <DateButton value={dl[k].date} onChange={(date) => setDl((s) => ({ ...s, [k]: { ...s[k], date } }))} optional placeholder="Datum wählen" label={`${DEADLINE_KINDS[k].label} fällig am`} />}
@@ -264,7 +270,7 @@ export function VehicleWizard({ onClose, onSaved, editVehicle = null, showToast 
 export function DeadlineSheet({ vehicle, kind, deadline, onClose, onSaved, onDone, showToast }) {
   const meta = DEADLINE_KINDS[kind];
   const tuev = kind === 'tuev';
-  const insp = kind === 'inspektion';
+  const insp = Boolean(LAST_KINDS[kind]);
   const [ins, setIns] = useState(() => (deadline ? inspectionFromDeadline(deadline) : INSPECTION_DEFAULT));
   const [date, setDate] = useState(deadline?.due_date || '');
   const [km, setKm] = useState(deadline?.due_km != null ? String(deadline.due_km) : '');
@@ -275,7 +281,7 @@ export function DeadlineSheet({ vehicle, kind, deadline, onClose, onSaved, onDon
 
   async function save() {
     if (insp) {
-      if (!inspectionValid(ins)) { showToast?.('Bitte letzte Inspektion (Datum oder Kilometerstand) und Intervall angeben'); return; }
+      if (!inspectionValid(ins)) { showToast?.('Bitte den letzten Termin (Datum oder Kilometerstand) und das Intervall angeben'); return; }
       setBusy(true);
       try {
         await saveDeadline({ ...(deadline ? { id: deadline.id } : {}), vehicle_id: vehicle.id, kind, ...inspectionNext(ins), note: note.trim() || null });
@@ -312,8 +318,8 @@ export function DeadlineSheet({ vehicle, kind, deadline, onClose, onSaved, onDon
           {deadline && <Button onClick={() => onDone(kind, deadline)}>Als erledigt eintragen</Button>}
           {insp ? (
             <>
-              <InspectionFields value={ins} onChange={setIns} />
-              <div className="rf-hint">Wenn du die Inspektion abhakst, rechne ich die nächste aus dem Kilometerstand und Datum dieser.</div>
+              <InspectionFields kind={kind} value={ins} onChange={setIns} />
+              <div className="rf-hint">Wenn du das als erledigt einträgst, rechne ich den nächsten Termin aus Kilometerstand und Datum.</div>
             </>
           ) : tuev ? (
             <>
