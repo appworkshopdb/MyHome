@@ -6,7 +6,9 @@ import EyeToggle from './components/EyeToggle';
 import Money from './components/Money';
 import { getSupabase } from './lib/supabaseClient';
 import { getTodos, toggleTodo, deleteTodo } from './lib/todoData';
-import { getCalendarEvents } from './lib/calendarData';
+import { getCalendarEvents, setEventDone } from './lib/calendarData';
+import { getGoogleCalendars } from './lib/googleCalendar';
+import { GOOGLE_FALLBACK_COLOR } from './lib/calendarUtils';
 import { buildDayPlan, setWorkoutDone, setEntryPaid } from './lib/dayPlan';
 import { useGamificationStore } from './lib/gamificationStore.js';
 import { openAmount, isOpenExpense } from './lib/paymentParts';
@@ -191,13 +193,34 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   const [editTodo, setEditTodo]     = useState(null);
   const [todoView, setTodoView]     = useState('alle');
   const [events, setEvents]         = useState([]);
+  const [calColors, setCalColors]   = useState({}); // google_calendar_id → Farbe (Streifen an den Terminen im Tagesplan)
+  const [calDetail, setCalDetail]   = useState(null); // Termin, dessen Detailansicht der Kalender beim Öffnen zeigt
 
   // Heutige Termine separat und fehlertolerant: ein Kalenderfehler darf
   // den Hub nicht in den Fehlerzustand schicken.
   useEffect(() => {
     const t = habTodayStr();
     getCalendarEvents(t, t).then((m) => setEvents(m[t] ?? [])).catch(() => {});
+    getGoogleCalendars()
+      .then((list) => setCalColors(Object.fromEntries(list.map((c) => [c.google_calendar_id, c.color || GOOGLE_FALLBACK_COLOR]))))
+      .catch(() => {}); // ohne Liste bekommen die Termine die Ersatzfarbe
   }, []);
+
+  // Termin im Tagesplan abhaken (Spalte calendar_events.done), optimistisch.
+  async function handleToggleEvent(ev) {
+    const next = !ev.done;
+    const setDone = (v) => setEvents((prev) => prev.map((e) => (e.id === ev.id ? { ...e, done: v } : e)));
+    setDone(next);
+    if (next) fb.todoCheck();
+    try { await setEventDone(ev.id, next); }
+    catch (e) { console.error('[Hub] Termin abhaken fehlgeschlagen:', e); setDone(!next); }
+  }
+
+  // "Bearbeiten" am Termin: Kalender öffnen, direkt mit der Detailansicht des Eintrags.
+  function openEventInCalendar(ev) {
+    setCalDetail(ev);
+    setBereich('kalender');
+  }
 
   // Ernährungsstand von heute (Tagesplan). Fehlertolerant wie die Termine: bei
   // einem Fehler (z. B. Tabelle noch nicht migriert) fehlt nur der Block.
@@ -426,7 +449,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
 
 
   const dayPlan = buildDayPlan({
-    habits: habHabits, habEntries, workouts: todaySport, events, openPosten, today: todayStr,
+    habits: habHabits, habEntries, workouts: todaySport, events, calColors, openPosten, today: todayStr,
   });
 
   // ---- Ladestate ----
@@ -476,9 +499,9 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   if (bereich === 'kalender') {
     return (
       <>
-        <ModuleTopBar onBack={() => setBereich(null)} title={BEREICH_TITEL.kalender} hasWarnings={hasWarnings} />
+        <ModuleTopBar onBack={() => { setBereich(null); setCalDetail(null); }} title={BEREICH_TITEL.kalender} hasWarnings={hasWarnings} />
         <div className="hub with-topbar-space">
-          <CalendarView session={session} todos={todos} onToggleTodo={handleToggleTodo} onEditTodo={openEditTodo} />
+          <CalendarView session={session} initialDetail={calDetail} todos={todos} onToggleTodo={handleToggleTodo} onEditTodo={openEditTodo} />
         </div>
 
         {todoSheet && (
@@ -630,6 +653,8 @@ export default function Hub({ onOpenModule, hasWarnings }) {
                 onToggleWorkout={handleToggleWorkout}
                 onToggleHabit={handleToggleHabit}
                 onPayPosten={handlePayPosten}
+                onToggleEvent={handleToggleEvent}
+                onEditEvent={openEventInCalendar}
                 onOpenFinance={() => onOpenModule('finance/offen')}
                 hideAmounts={hideAmounts}
               />

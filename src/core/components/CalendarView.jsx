@@ -100,7 +100,7 @@ function DayGroup({ str, today, events, calMap, onOpen, onToggleTodo, showEmpty,
   );
 }
 
-export default function CalendarView({ session, todos = [], onToggleTodo, onEditTodo }) {
+export default function CalendarView({ session, initialDetail = null, todos = [], onToggleTodo, onEditTodo }) {
   const [mode, setMode] = useState('agenda'); // 'agenda' | 'woche' | 'monat'
   const [refDate, setRefDate] = useState(new Date());
   const [selDay, setSelDay] = useState(toDateStr(new Date())); // Woche: markierter Tag
@@ -108,7 +108,7 @@ export default function CalendarView({ session, todos = [], onToggleTodo, onEdit
   const [dbEvents, setDbEvents] = useState({}); // Map<dateStr, event[]> — nur calendar_events, ungefiltert
   const [loading, setLoading] = useState(true);
   const [monthDaySheet, setMonthDaySheet] = useState(null); // Datumsstring
-  const [detail, setDetail] = useState(null); // Termin (Detail-Sheet)
+  const [detail, setDetail] = useState(initialDetail); // Termin (Detail-Sheet); initialDetail = vom Tagesplan hierher geöffnet
   const [googleCals, setGoogleCals] = useState([]);
   const [filter, setFilter] = useState(loadFilter);
   const [query, setQuery] = useState(''); // Suche, nicht gespeichert

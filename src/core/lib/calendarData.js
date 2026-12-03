@@ -50,3 +50,13 @@ export async function getCalendarEvents(from, to) {
   }
   return map;
 }
+
+// Termin als erledigt markieren (Spalte `done`; der Google-Sync schreibt sie bei
+// neuen Terminen mit false, das Abhaken im Tagesplan bleibt ein App-Zustand).
+export async function setEventDone(id, done) {
+  const { error } = await getSupabase()
+    .from('calendar_events')
+    .update({ done })
+    .eq('id', id);
+  if (error) throw error;
+}
