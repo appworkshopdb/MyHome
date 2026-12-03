@@ -65,8 +65,8 @@ const foods = [
 ];
 const golfId = uid(); const fiatId = uid();
 const vehVehicles = [
-  { ...base, id: golfId, name: 'Golf', brand: 'VW', model: 'Golf 8', build_year: 2021, plate: 'B-AB 1234', fuel: 'Benzin', color: null, sold_at: null },
-  { ...base, id: fiatId, name: 'Fiat 500', brand: 'Fiat', model: '500', build_year: 2016, plate: 'B-CD 567', fuel: 'Benzin', color: null, sold_at: null },
+  { ...base, id: golfId, name: 'Golf', brand: 'VW', model: 'Golf 8', build_year: 2021, plate: 'B-AB 1234', fuel: 'Benzin', tire_type: 'winter', color: null, sold_at: null },
+  { ...base, id: fiatId, name: 'Fiat 500', brand: 'Fiat', model: '500', build_year: 2016, plate: 'B-CD 567', fuel: 'Benzin', tire_type: 'sommer', color: null, sold_at: null },
 ];
 const vehOdometer = [
   { ...base, vehicle_id: golfId, read_date: D(-120), km: 44100, source: 'manuell' },

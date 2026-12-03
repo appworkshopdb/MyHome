@@ -11,11 +11,11 @@ import { PageSkeleton, confirmDialog } from '../../core/components/ui';
 import { useUi } from '../../core/lib/UiContext';
 import { currentKm } from '../../core/lib/vehiclesLogic';
 import {
-  deleteLog, isMissingTable, loadFixCosts, loadGarage, loadLogs, loadOdometer,
+  deleteLog, isMissingTable, loadFixCosts, loadGarage, loadLogs, loadOdometer, saveVehicle,
 } from '../../core/lib/vehiclesData';
 import { VEHICLES_CHANGED } from './events';
 import { GarageView, VehicleCosts, VehicleLog, VehicleOverview } from './components/views.jsx';
-import { DeadlineSheet, FixCostSheet, LogSheet, OdometerSheet, VehicleWizard } from './components/sheets.jsx';
+import { DeadlineSheet, FixCostSheet, LogSheet, OdometerSheet, TireSheet, VehicleWizard } from './components/sheets.jsx';
 import './vehicles.css';
 
 const TABS = [['uebersicht', 'Übersicht'], ['logbuch', 'Logbuch'], ['kosten', 'Kosten']];
@@ -95,7 +95,9 @@ export default function VehiclesModule({ view, onNavigateView, hasWarnings }) {
               onRefuel={() => setSheet({ type: 'log', mode: 'refuel' })}
               onOdometer={() => setSheet({ type: 'km' })}
               onDeadline={(kind, d) => setSheet({ type: 'deadline', kind, deadline: d })}
-              onLogs={() => setTab('logbuch')} />
+              onLogs={() => setTab('logbuch')}
+              onTire={() => setSheet({ type: 'tire' })}
+              onTireSwitch={async (to) => { try { await saveVehicle({ id: vehicle.id, name: vehicle.name, tire_type: to }); await refreshAll(); showToast('Reifenart geändert'); } catch { showToast('Konnte nicht gespeichert werden'); } }} />
           )}
           {tab === 'logbuch' && <VehicleLog logs={detail.logs} vehicle={vehicle} onDelete={removeLog} onRefuel={() => setSheet({ type: 'log', mode: 'refuel' })} />}
           {tab === 'kosten' && (
@@ -107,6 +109,7 @@ export default function VehiclesModule({ view, onNavigateView, hasWarnings }) {
         {sheet?.type === 'vehicle' && <VehicleWizard editVehicle={sheet.edit} showToast={showToast} onClose={close}
           onSaved={(v) => { if (v === null) onNavigateView(null); refreshAll(); }} />}
         {sheet?.type === 'log' && <LogSheet vehicle={vehicle} mode={sheet.mode} deadline={sheet.deadline} currentKm={km} showToast={showToast} onClose={close} onSaved={refreshAll} />}
+        {sheet?.type === 'tire' && <TireSheet vehicle={vehicle} showToast={showToast} onClose={close} onSaved={refreshAll} />}
         {sheet?.type === 'km' && <OdometerSheet vehicle={vehicle} currentKm={km} showToast={showToast} onClose={close} onSaved={refreshAll} />}
         {sheet?.type === 'deadline' && (
           <DeadlineSheet vehicle={vehicle} kind={sheet.kind} deadline={sheet.deadline} showToast={showToast} onClose={close} onSaved={refreshAll}

@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import Icon from '../../../core/components/Icon';
 import { EmptyState } from '../../../core/components/ui';
 import {
-  DEADLINE_KINDS, DEADLINE_ORDER, LOG_KINDS, avgConsumption, currentKm, deadlineStatus, estimateKmPerYear,
+  DEADLINE_KINDS, DEADLINE_ORDER, LOG_KINDS, avgConsumption, tireHint, tireLabel, currentKm, deadlineStatus, estimateKmPerYear,
   fmtDateDe, fmtEur, fmtEur0, fmtKm, fmtMonthYear, isElectric, lastReading, yearCosts,
 } from '../../../core/lib/vehiclesLogic';
 
@@ -23,7 +23,7 @@ export function Plate({ plate }) {
 // Schlechteste Frist eines Fahrzeugs (für Garage-Karte)
 export function worstDeadline(deadlines, km, kpy) {
   let best = null;
-  for (const d of deadlines) {
+  for (const d of deadlines.filter((x) => DEADLINE_KINDS[x.kind])) {
     const st = deadlineStatus(d, km, kpy);
     if (st.state === 'none') continue;
     if (!best || st.urgencyDays < best.st.urgencyDays) best = { d, st };
@@ -62,6 +62,7 @@ export function GarageView({ garage, onOpen, onAdd }) {
                 <span className="veh-chip">{fmtKm(km)}</span>
                 <span className={`veh-pill ${PILL[state]}`}>{state === 'none' ? 'Keine Fristen' : STATE_LABEL[state]}</span>
               </span>
+              {tireHint(v) && <span className="veh-pill w veh-tirepill">{tireHint(v).text}</span>}
               {w && (
                 <span className="veh-next">
                   <b>{DEADLINE_KINDS[w.d.kind].label}</b>
@@ -79,7 +80,7 @@ export function GarageView({ garage, onOpen, onAdd }) {
 }
 
 // ── Fahrzeug: Übersicht ─────────────────────────────────────
-export function VehicleOverview({ vehicle, deadlines, odometer, logs, onRefuel, onOdometer, onDeadline, onLogs }) {
+export function VehicleOverview({ vehicle, deadlines, odometer, logs, onRefuel, onOdometer, onDeadline, onLogs, onTire, onTireSwitch }) {
   const km = currentKm(odometer);
   const last = lastReading(odometer);
   const kpy = estimateKmPerYear(odometer);
@@ -109,6 +110,14 @@ export function VehicleOverview({ vehicle, deadlines, odometer, logs, onRefuel, 
         </div>
       </div>
 
+      {tireHint(vehicle) && (
+        <div className="veh-tipcard">
+          <span className="veh-badge"><Icon name="tire" size={22} /></span>
+          <span className="veh-tile-body"><b>{tireHint(vehicle).text}</b><small>{tireLabel(vehicle.tire_type)} sind aktuell eingetragen</small></span>
+          <button type="button" className="veh-tipbtn" onClick={() => onTireSwitch(tireHint(vehicle).switchTo)}>Gewechselt</button>
+        </div>
+      )}
+
       <div className="veh-sub">Fristen</div>
       <div className="veh-list">
         {rows.map(({ k, d }) => {
@@ -136,6 +145,12 @@ export function VehicleOverview({ vehicle, deadlines, odometer, logs, onRefuel, 
           );
         })}
       </div>
+
+      <button type="button" className="veh-tile veh-tile--tire" onClick={onTire}>
+        <span className="veh-badge"><Icon name="tire" size={22} /></span>
+        <span className="veh-tile-body"><b>Reifen</b><small>{tireLabel(vehicle.tire_type) || 'Noch nicht gewählt'}</small></span>
+        <span className="veh-plus"><Icon name="edit" size={18} /></span>
+      </button>
 
       <div className="veh-sub">Zuletzt im Logbuch</div>
       {logs.length === 0 ? (

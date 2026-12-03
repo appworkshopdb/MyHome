@@ -5,13 +5,13 @@
 
 import { useMemo, useState } from 'react';
 import SheetShell from '../../../core/components/SheetShell';
-import { ChipGroup, DateButton, SegGroup, WizardFoot, WizardFrame } from '../../../core/components/wizard/WizardKit';
+import { ChipGroup, DateButton, SegGroup, WheelPicker, WizardFoot, WizardFrame } from '../../../core/components/wizard/WizardKit';
 import { Button } from '../../../core/components/ui';
 import { confirmDialog } from '../../../core/components/ui';
 import Icon from '../../../core/components/Icon';
 import { parseMoney } from '../../../core/lib/wizardDates';
 import {
-  DEADLINE_KINDS, DEADLINE_ORDER, FUEL_OPTIONS, LOG_KINDS, fmtEur, isElectric, rollDeadline, todayIso,
+  DEADLINE_KINDS, DEADLINE_ORDER, FUEL_OPTIONS, LOG_KINDS, TIRE_TYPES, fmtEur, isElectric, rollDeadline, todayIso,
 } from '../../../core/lib/vehiclesLogic';
 import {
   addLog, addOdometer, deleteFixCost, deleteVehicle, saveDeadline, saveFixCost, saveVehicle,
@@ -73,9 +73,10 @@ export function VehicleWizard({ onClose, onSaved, editVehicle = null, showToast 
   const [plate, setPlate] = useState(editVehicle?.plate || '');
   const [year, setYear] = useState(editVehicle?.build_year ? String(editVehicle.build_year) : '');
   const [fuel, setFuel] = useState(editVehicle?.fuel || '');
+  const [tire, setTire] = useState(editVehicle?.tire_type || '');
   const [km, setKm] = useState('');
   // Schritt 2: die vier Fristen, vorgeschlagen und ausschaltbar
-  const [dl, setDl] = useState(() => Object.fromEntries(DEADLINE_ORDER.map((k) => [k, { on: k !== 'reifen', date: '' }])));
+  const [dl, setDl] = useState(() => Object.fromEntries(DEADLINE_ORDER.map((k) => [k, { on: true, date: '' }])));
   const [busy, setBusy] = useState(false);
 
   const nameOk = name.trim().length > 0;
@@ -88,7 +89,7 @@ export function VehicleWizard({ onClose, onSaved, editVehicle = null, showToast 
       const v = await saveVehicle({
         ...(edit ? { id: editVehicle.id } : {}),
         name: name.trim(), brand: brand.trim() || null, model: model.trim() || null,
-        plate: plate.trim().toUpperCase() || null, build_year: intOrNull(year), fuel: fuel || null,
+        plate: plate.trim().toUpperCase() || null, build_year: intOrNull(year), fuel: fuel || null, tire_type: tire || null,
       });
       if (!edit) {
         const kmNum = intOrNull(km);
@@ -148,6 +149,9 @@ export function VehicleWizard({ onClose, onSaved, editVehicle = null, showToast 
             </div>
             <div className="wz-lbl">Antrieb <span className="opt">optional</span></div>
             <FuelSelect value={fuel} onChange={setFuel} />
+            <div className="wz-lbl">Aktuelle Reifen <span className="opt">optional</span></div>
+            <ChipGroup options={TIRE_TYPES} value={tire} onChange={setTire} optional label="Aktuelle Reifen" />
+            <div className="rf-hint">Bei Sommer- oder Winterreifen erinnert dich die App zur passenden Zeit ans Wechseln. Allwetterreifen brauchen keinen Hinweis.</div>
             {!edit && (
               <>
                 <label className="wz-lbl" htmlFor="vw-km">Aktueller Kilometerstand <span className="opt">optional</span></label>
@@ -309,13 +313,9 @@ export function LogSheet({ vehicle, mode = 'refuel', deadline = null, currentKm,
               <input id="lg-note" className="wz-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="z. B. Bremsbeläge in 10.000 km prüfen" autoComplete="off" />
             </>
           )}
-          {costNum > 0 && (
-            <>
-              <div className="wz-lbl">Zahlungsart</div>
-              <ChipGroup options={PAYMENTS} value={payment} onChange={setPayment} label="Zahlungsart" />
-              <div className="rf-hint">Wird in Finanzen unter „Variable Kosten“ gebucht. Bar, Sparschwein und Gutschein gelten sofort als bezahlt.</div>
-            </>
-          )}
+          <div className="wz-col-lbl veh-mt">Zahlungsart</div>
+          <WheelPicker items={PAYMENTS} value={payment} onChange={setPayment} label="Zahlungsart" />
+          <div className="rf-hint">Mit Betrag wird in Finanzen unter „Variable Kosten“ gebucht. Bar, Sparschwein und Gutschein gelten sofort als bezahlt.</div>
           {deadline && <div className="rf-hint">Die nächste Frist wird danach automatisch eingetragen.</div>}
         </div>
       </WizardFrame>
@@ -428,6 +428,27 @@ export function OdometerSheet({ vehicle, currentKm, onClose, onSaved, showToast 
           {lower && <div className="rf-hint veh-warn">Der Stand ist niedriger als der letzte Eintrag ({currentKm.toLocaleString('de-DE')} km).</div>}
           <div className="wz-lbl">Datum</div>
           <DateButton value={date} onChange={(d) => setDate(d || todayIso())} label="Datum" />
+        </div>
+      </WizardFrame>
+    </SheetShell>
+  );
+}
+
+// ── Reifenart ändern ("Gewechselt") ─────────────────────────────────────
+export function TireSheet({ vehicle, onClose, onSaved, showToast }) {
+  const [tire, setTire] = useState(vehicle.tire_type || '');
+  async function save() {
+    try { await saveVehicle({ id: vehicle.id, name: vehicle.name, tire_type: tire || null }); onSaved?.(); onClose(); }
+    catch (e) { showToast?.(e.message || 'Speichern fehlgeschlagen'); }
+  }
+  return (
+    <SheetShell onClose={onClose} wizard>
+      <WizardFrame title="Reifen" sub={vehicle.name} onClose={onClose} stepKey="tire"
+        footer={<WizardFoot one><Button onClick={save}>Speichern</Button></WizardFoot>}>
+        <div className="rf-form">
+          <div className="wz-lbl">Aktuelle Reifen</div>
+          <ChipGroup options={TIRE_TYPES} value={tire} onChange={setTire} optional label="Aktuelle Reifen" />
+          <div className="rf-hint">Sommerreifen: Hinweis ab 1. Oktober. Winterreifen: Hinweis ab 1. April. Allwetterreifen: kein Hinweis.</div>
         </div>
       </WizardFrame>
     </SheetShell>

@@ -234,6 +234,7 @@ export default function Hub({ onOpenModule, hasWarnings }) {
   const vehValue = !vehSummary ? 'Fahrzeug anlegen'
     : vehSummary.overdue > 0 ? `${vehSummary.overdue} überfällig`
     : vehSummary.next ? `${DEADLINE_KINDS[vehSummary.next.deadline.kind].label} ${vehSummary.next.st.short}`
+    : vehSummary.tires > 0 ? 'Reifen wechseln?'
     : 'Alles in Ordnung';
 
   // Termin im Tagesplan abhaken (Spalte calendar_events.done), optimistisch.

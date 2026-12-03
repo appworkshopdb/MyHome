@@ -15,9 +15,24 @@ export const DEADLINE_KINDS = {
   tuev:       { label: 'TÜV / HU',   icon: 'shield', months: 24, km: null },
   inspektion: { label: 'Inspektion', icon: 'wrench', months: 12, km: 15000 },
   oel:        { label: 'Ölwechsel',  icon: 'drop',    months: 12, km: 15000 },
-  reifen:     { label: 'Reifen',     icon: 'tire',   months: 6,  km: null },
 };
-export const DEADLINE_ORDER = ['tuev', 'inspektion', 'oel', 'reifen'];
+export const DEADLINE_ORDER = ['tuev', 'inspektion', 'oel'];
+
+// Reifen: keine Frist, nur die aktuelle Reifenart. Winterreifen → ab 1. April Hinweis
+// "Sommerreifen aufziehen?", Sommerreifen → ab 1. Oktober Hinweis "Winterreifen aufziehen?".
+// Allwetterreifen: kein Hinweis. Die Reifenart ändert sich nur durch Tippen auf "Gewechselt".
+export const TIRE_TYPES = [
+  { value: 'sommer', label: 'Sommerreifen' },
+  { value: 'winter', label: 'Winterreifen' },
+  { value: 'allwetter', label: 'Allwetterreifen' },
+];
+export const tireLabel = (t) => TIRE_TYPES.find((x) => x.value === t)?.label || null;
+export function tireHint(vehicle, today = todayIso()) {
+  const month = Number(today.slice(5, 7));
+  if (vehicle?.tire_type === 'winter' && month >= 4 && month <= 9) return { text: 'Sommerreifen aufziehen?', switchTo: 'sommer' };
+  if (vehicle?.tire_type === 'sommer' && (month >= 10 || month <= 3)) return { text: 'Winterreifen aufziehen?', switchTo: 'winter' };
+  return null;
+}
 
 export const LOG_KINDS = {
   tanken: 'Tanken', laden: 'Laden', tuev: 'TÜV / HU', inspektion: 'Inspektion',
@@ -183,16 +198,17 @@ export function yearlyAmount(t, year) {
 
 // Kachel/Tagesplan: schlechteste Frist über alle Fahrzeuge
 export function garageSummary(vehicles, deadlines, odometerByVehicle, today = todayIso()) {
-  let overdue = 0; let soon = 0; let next = null;
+  let overdue = 0; let soon = 0; let tires = 0; let next = null;
   for (const v of vehicles) {
     const rows = odometerByVehicle[v.id] || [];
     const km = currentKm(rows); const kpy = estimateKmPerYear(rows);
-    for (const d of deadlines.filter((x) => x.vehicle_id === v.id)) {
+    if (tireHint(v, today)) tires++;
+    for (const d of deadlines.filter((x) => x.vehicle_id === v.id && DEADLINE_KINDS[x.kind])) {
       const st = deadlineStatus(d, km, kpy, today);
       if (st.state === 'overdue') overdue++;
       else if (st.state === 'soon') soon++;
       if (st.state !== 'none' && (!next || st.urgencyDays < next.st.urgencyDays)) next = { vehicle: v, deadline: d, st };
     }
   }
-  return { overdue, soon, next };
+  return { overdue, soon, tires, next };
 }

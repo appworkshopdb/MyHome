@@ -33,8 +33,16 @@ export async function loadGarage() {
 
 export async function saveVehicle(vehicle) {
   const body = { ...vehicle, owner_id: ownerId() };
-  const q = getSupabase().from('veh_vehicles');
-  const { data, error } = await (vehicle.id ? q.update(body).eq('id', vehicle.id) : q.insert(body)).select().single();
+  const run = (b) => {
+    const q = getSupabase().from('veh_vehicles');
+    return (vehicle.id ? q.update(b).eq('id', vehicle.id) : q.insert(b)).select().single();
+  };
+  let { data, error } = await run(body);
+  // Spalte tire_type fehlt noch (Migration vehicles_tires_migration.sql): ohne sie speichern
+  if (error && 'tire_type' in body && /tire_type|PGRST204|schema cache/i.test(`${error.code} ${error.message}`)) {
+    const { tire_type: _t, ...rest } = body;
+    ({ data, error } = await run(rest));
+  }
   if (error) throw error;
   return data;
 }

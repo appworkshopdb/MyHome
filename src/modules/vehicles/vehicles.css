@@ -113,3 +113,10 @@
 
 .veh-two > div > .wz-lbl:first-child { margin-top: var(--sp-4); }
 .veh-two { margin-top: 0; }
+
+.veh-mt { margin-top: var(--sp-4); }
+.veh-tirepill { align-self: flex-start; }
+.veh-tile--tire { margin-top: var(--sp-3); }
+.veh-tipcard { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); padding: var(--sp-3); background: var(--warning-light); border-radius: var(--r-tile); }
+.veh-tipcard .veh-badge { background: var(--surface-raised); color: var(--warning); }
+.veh-tipbtn { flex: none; min-height: 40px; padding: 0 var(--sp-4); border: 0; border-radius: var(--rad-pill); background: var(--surface-raised); color: var(--text-primary); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-title); cursor: pointer; }
