@@ -33,3 +33,10 @@ bleiben in der DB und werden nur durchgereicht, nichts anzeigen oder neu abfrage
 `SportIcons.jsx`, Klassen `.sa-*` in `design-v2.css`): Zahlen auf ruhigen Kacheln, Erfolge als Medaillen mit Symbol je Badge-Schlüssel. Aktivität = 12 Monatsspalten mit Wochenzellen, vorgewählt ist immer die aktuelle Woche.
 
 Modul-Startseiten ohne Überschriften (26.11.2026, wie Hub und Finanzen): Weder Seitentitel (`overview-page-title`) noch Abschnittsüberschriften ("Heute", "Diese Woche", "Rezepte", "Häufig", "Bereiche") in Gewohnheiten, Sport, Ernährung und Einkauf; Abschnitte sind `<section className="page-section">` ohne Kopf. Die früheren Kopf-Links sind ersetzt: Sport-Wochenkarte öffnet den Kalender (Antippen), Einkauf hat die Kachel "Häufig" statt "Mehr ›", Gewohnheiten "Alle N ›" entfällt (Kachel "Eigene"), Ernährung "Alle N ›" entfällt (Rezeptkarten öffnen die Rezepte).
+
+Termine im Tagesplan (`DayPlan.jsx`, `EventRow`): nur Google-Termine von heute, jeder als eigene Karte (8 px Abstand) mit Streifen in
+der Kalenderfarbe LINKS (`google_calendars.color`, Ersatz `GOOGLE_FALLBACK_COLOR`). Nach links wischen zeigt Stift ("Bearbeiten": öffnet im Hub den
+Kalender direkt mit der Detailansicht des Termins, `CalendarView initialDetail`) und grünen Haken ("Erledigt", schreibt `calendar_events.done`
+über `setEventDone`); ein zweiter Wisch bei offener Karte hakt ebenfalls ab, bei erledigten Terminen wird der Haken zum Pfeil (wieder öffnen).
+Erledigte Termine zählen in "x / y erledigt" mit. `SWIPE_W` (JS) und `--dp-ev-w` (CSS) müssen übereinstimmen.
+
