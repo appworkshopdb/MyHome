@@ -37,7 +37,7 @@ function sortByCreated(arr, dir = 'asc') {
 
 // ── Aufklappbare Kategorie-Sektion ───────────────────────────────────────────
 // Einzelne Eintragszeile — wiederverwendbar für Collapse und Offen-Liste
-function EntryRow({ e, onOpenModal, onTogglePaid, onEdit, onDelete, showOpen = false }) {
+function EntryRow({ e, onOpenModal, onTogglePaid, onEdit, showOpen = false }) {
   const isIncome = e.category === 'fixeinnahmen' || e.category === 'sonstige_einnahmen';
   // Lokaler Animations-State: kurz "flash" nach Abhaken, unabhängig vom
   // globalen Reload. Verhindert Flackern/Kollabieren der Dropdowns.
@@ -58,11 +58,16 @@ function EntryRow({ e, onOpenModal, onTogglePaid, onEdit, onDelete, showOpen = f
     onTogglePaid(e);
   }
 
-  // Wischen nach links: Bearbeiten / Löschen (SwipeRow). Der zweite Wisch löst "Löschen" aus; die
-  // Rückfrage kommt von onDelete (confirmDialog in MonthsView). Ohne beide Handler bleibt die Zeile normal.
+  // Wischen nach links: Bearbeiten / Bezahlt (SwipeRow). Der zweite Wisch markiert als bezahlt (bei
+  // bezahlten Posten wieder als offen), genau wie das Häkchen links. Löschen gibt es in der Ansicht des
+  // Postens. Einnahmen haben kein "bezahlt": dort nur Bearbeiten, ohne zweiten Wisch.
   const swipeActions = [
     ...(onEdit ? [{ key: 'edit', icon: 'edit', label: `${e.name} bearbeiten`, onPress: () => onEdit(e) }] : []),
-    ...(onDelete ? [{ key: 'del', tone: 'danger', icon: 'trash', label: `${e.name} löschen`, onPress: () => onDelete(e) }] : []),
+    ...(!isIncome ? [{
+      key: 'paid', tone: 'ok', icon: fully ? 'restore' : 'check',
+      label: fully ? `${e.name} wieder als offen markieren` : `${e.name} als bezahlt markieren`,
+      onPress: () => { setFlashing(true); setTimeout(() => setFlashing(false), 400); onTogglePaid(e); },
+    }] : []),
   ];
   const openEntry = () => onOpenModal({ entry: e, defaultCategory: e.category });
   const content = (
@@ -114,7 +119,7 @@ function EntryRow({ e, onOpenModal, onTogglePaid, onEdit, onDelete, showOpen = f
     return <div className="fin-row" onClick={openEntry}>{content}</div>;
   }
   return (
-    <SwipeRow rowClassName="fin-row" rowProps={{ onClick: openEntry }} actions={swipeActions}>
+    <SwipeRow rowClassName="fin-row" rowProps={{ onClick: openEntry }} actions={swipeActions} commit={isIncome ? false : 'paid'}>
       {content}
     </SwipeRow>
   );
@@ -130,7 +135,7 @@ function fmtDue(str) {
 // Ausgaben-Einträge des Monats mit Gesamtbetrag oben und Abhak-Funktion. Darunter, leicht
 // abgesetzt, je früherem Monat ein Block "Offen aus <Monat>" (earlier): offene Posten
 // verschwinden nicht mit dem Monatswechsel.
-function OffenList({ entries, earlier = [], monthLabel, onOpenModal, onTogglePaid, onEdit, onDelete }) {
+function OffenList({ entries, earlier = [], monthLabel, onOpenModal, onTogglePaid, onEdit }) {
   // Offen ist nur, was noch nicht bezahlt ist: bei geteilter Zahlung der Rest
   // ohne die Bar-/Gutschein-/Sparschwein-Anteile.
   const offene = entries.filter(isOpenExpense);
@@ -143,7 +148,6 @@ function OffenList({ entries, earlier = [], monthLabel, onOpenModal, onTogglePai
       onOpenModal={onOpenModal}
       onTogglePaid={onTogglePaid}
       onEdit={onEdit}
-      onDelete={onDelete}
       showOpen
     />
   );
@@ -197,7 +201,7 @@ function OffenList({ entries, earlier = [], monthLabel, onOpenModal, onTogglePai
 
 // Aufklappbare Kategorie-Sektion (für alle anderen Filter)
 // Der Bereich steht gleich aufgeklappt (je Filter ein einzelner Bereich)
-function CollapseSection({ col, entries, onOpenModal, onTogglePaid, onEdit, onDelete }) {
+function CollapseSection({ col, entries, onOpenModal, onTogglePaid, onEdit }) {
   const [open, setOpen] = useState(true);
 
   // Sparschwein-Einlagen ("Ersparnisse") aus normalen Ausgaben-Sektionen
@@ -239,7 +243,6 @@ function CollapseSection({ col, entries, onOpenModal, onTogglePaid, onEdit, onDe
               onOpenModal={onOpenModal}
               onTogglePaid={onTogglePaid}
               onEdit={onEdit}
-              onDelete={onDelete}
             />
           ))}
         </div>
@@ -489,7 +492,6 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
           onOpenModal={openEntry}
           onTogglePaid={handleTogglePaid}
           onEdit={editEntry}
-          onDelete={(e) => handleDelete(e.id)}
         />
       ) : (
         <div className="fin-collapse-list">
@@ -501,7 +503,6 @@ export default function MonthsView({ initialFilter = 'offen', showStand = true }
               onOpenModal={openEntry}
               onTogglePaid={handleTogglePaid}
               onEdit={editEntry}
-              onDelete={(e) => handleDelete(e.id)}
             />
           ))}
         </div>

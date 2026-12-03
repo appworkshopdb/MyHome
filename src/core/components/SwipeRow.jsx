@@ -35,7 +35,8 @@ export default function SwipeRow({ actions, commit, className = '', rowClassName
 
   const W = actions.length * BTN + (actions.length - 1) * GAP + PAD;
   // Aktion des zweiten Wischs: `commit` (Schlüssel einer Aktion), sonst die letzte
-  const last = actions.find((a) => a.key === commit) ?? actions[actions.length - 1];
+  // (`commit={false}`: kein zweiter Wisch-Auslöser)
+  const last = commit === false ? null : (actions.find((a) => a.key === commit) ?? actions[actions.length - 1]);
   const setX = (x) => rowRef.current?.style.setProperty('--x', `${x}px`);
 
   function close() { setOpen(false); setX(0); }
@@ -78,7 +79,7 @@ export default function SwipeRow({ actions, commit, className = '', rowClassName
     if (!d.moved) { if (open) { swallow.current = true; close(); } return; }
     swallow.current = true;
     const dx = ev.clientX - d.startX;
-    if (open && dx < -AGAIN) { run(last); return; } // zweiter Wisch = letzte Aktion
+    if (open && last && dx < -AGAIN) { run(last); return; } // zweiter Wisch = Aktion `commit`
     const next = open ? !(dx > W / 3) : dx < -W / 2;
     setX(next ? -W : 0);
     setOpen(next);

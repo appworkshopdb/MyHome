@@ -43,7 +43,8 @@ Erledigte Termine zählen in "x / y erledigt" mit. `SWIPE_W` (JS) und `--dp-ev-w
 Wischen (`core/components/SwipeRow.jsx`, Styles `.swp*` in `design-v2.css`): Zeile nach links ziehen zeigt Knöpfe dahinter, ein zweiter Wisch löst die
 LETZTE Aktion aus; Tipp auf die offene Zeile oder Wisch nach rechts schließt, es ist immer nur eine Zeile offen. Eingebaut bei Terminen im
 Tagesplan (Bearbeiten / Erledigt), Aufgaben in der Hub-Karte und in der Aufgabenansicht (Bearbeiten / Erledigt bzw. Wiederherstellen) und bei den
-Posten in Finanzen (`MonthsView`, Buchungen UND Offen: Bearbeiten / Löschen; die sichtbaren Stift-/Mülleimer-Knöpfe sind dafür entfallen, der
-zweite Wisch fragt wie der Knopf per `confirmDialog` nach). Neue Zeile = `<SwipeRow actions=… rowClassName=…>`; die Zeile braucht einen
+Posten in Finanzen (`MonthsView`, Buchungen UND Offen: Bearbeiten / Bezahlt, zweiter Wisch = bezahlt bzw. wieder offen; Einnahmen nur Bearbeiten;
+Löschen gibt es in der Ansicht des Postens; die sichtbaren Stift-/Mülleimer-Knöpfe sind entfallen). Aufgaben: Bearbeiten / Erledigt / Löschen, zweiter Wisch = erledigt
+(`commit`); erledigte Aufgaben: nur die 10 zuletzt erledigten bleiben (ältere werden beim Laden/Abhaken gelöscht), neueste oben. Neue Zeile = `<SwipeRow actions=… rowClassName=…>`; die Zeile braucht einen
 deckenden Hintergrund (`--swp-bg`, Standard Kartenfläche), Trennlinien gehören an den Wrapper (siehe Regeln unter "Zeilen, die vorher …").
 
