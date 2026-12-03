@@ -1024,7 +1024,7 @@ html[data-sho-items] .global-fab { display: none; }
   display: grid; place-items: center; background: var(--m-ac, var(--action-primary)); color: var(--m-on, var(--text-on-accent));
 }
 .sho-items-wrap .sho-suggestions {
-  position: static; max-height: 168px; border: 0; border-radius: 12px; background: var(--surface-sunken);
+  position: static; max-height: 168px; border: 0; border-radius: var(--rad-lg); background: var(--surface-sunken);
 }
 .sho-items-wrap .sho-suggestion-item { min-height: 40px; padding: 6px 12px; font-size: var(--fs-small); border-bottom: 1px solid var(--border-hairline); }
 .sho-items-wrap .sho-suggestion-item:last-child { border-bottom: 0; }
