@@ -48,3 +48,6 @@ Löschen gibt es in der Ansicht des Postens; die sichtbaren Stift-/Mülleimer-Kn
 (`commit`); erledigte Aufgaben: nur die 10 zuletzt erledigten bleiben (ältere werden beim Laden/Abhaken gelöscht), neueste oben. Neue Zeile = `<SwipeRow actions=… rowClassName=…>`; die Zeile braucht einen
 deckenden Hintergrund (`--swp-bg`, Standard Kartenfläche), Trennlinien gehören an den Wrapper (siehe Regeln unter "Zeilen, die vorher …").
 
+Aufgaben-Zeilen (Hub-Karte und Aufgabenansicht) sehen aus wie die Termine im Tagesplan, nur ohne Farbstreifen: jede Aufgabe eine eigene Karte
+(`--r-xl`, 8 px Abstand, Fläche `--surface-sunken`, dünner Rand), Styles am Ende von `design-v2.css` ("Aufgaben als einzelne Karten").
+

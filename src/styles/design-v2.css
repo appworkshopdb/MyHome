@@ -1656,9 +1656,7 @@ button.cl-row-btn { cursor: pointer; }
 }
 .swp.drag .swp-row { transition: none; }
 
-/* Zeilen, die vorher direkt in ihrer Liste standen: Trennlinien jetzt am Wrapper ausrichten */
-.hub-task-head + .swp > .swp-row.hub-task-row { border-top: none; }
-.hub-todo-list > .swp:first-child > .swp-row.hub-todo-row { border-top: none; }
+/* Finanz-Zeilen, die vorher direkt in ihrer Liste standen: Trennlinien jetzt am Wrapper ausrichten */
 .swp > .swp-row.fin-row { border-bottom: 1px solid var(--border-hairline); }
 .swp:last-child > .swp-row.fin-row { border-bottom: 0; }
 
@@ -1687,3 +1685,16 @@ button.cl-row-btn { cursor: pointer; }
 /* Erledigte Aufgaben: nur der Inhalt wird gedämpft, die Zeile bleibt deckend (sonst scheinen die Wisch-Knöpfe durch) */
 .swp-row.hub-todo-row.done { opacity: 1; }
 .swp-row.hub-todo-row.done > * { opacity: 0.45; }
+
+/* ── Aufgaben als einzelne Karten wie die Termine (Hub-Karte und Aufgabenansicht) ── */
+.hub-task-card > .swp { margin: 0 10px 8px; border-radius: var(--r-xl); }
+.hub-todo-list { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.hub-todo-list > .swp { border-radius: var(--r-xl); }
+.swp-row.hub-task-row,
+.swp-row.hub-todo-row {
+  --swp-bg:      var(--surface-sunken);
+  border:        1px solid var(--border-hairline);
+  border-radius: var(--r-xl);
+  padding:       0 14px;
+  min-height:    54px;
+}
